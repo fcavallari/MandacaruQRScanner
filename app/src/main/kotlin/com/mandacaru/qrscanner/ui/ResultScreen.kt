@@ -11,15 +11,18 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.mandacaru.qrscanner.R
 import com.mandacaru.qrscanner.core.Action
+import com.mandacaru.qrscanner.core.PixCode
 import com.mandacaru.qrscanner.core.QrContent
 import com.mandacaru.qrscanner.core.ScanResult
 import com.mandacaru.qrscanner.core.mandacaru.RemoteResult
@@ -57,10 +60,9 @@ fun ResultScreen(
             details(content).forEach { Text(it, style = MaterialTheme.typography.bodyLarge) }
 
             if (content is QrContent.Link) LinkVerdict(result)
+            if (content is QrContent.Pix) PixDetails(content.code)
 
-            shownContent(content)?.let {
-                Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.secondary)
-            }
+            shownContent(content)?.let { RawContent(it) }
 
             if (remote != null) RemoteDetails(remote) else mandacaru?.invoke()
 
@@ -80,17 +82,86 @@ private fun LinkVerdict(result: ScanResult) {
         Text(stringResource(R.string.link_checks_limit), style = MaterialTheme.typography.bodyMedium)
         return
     }
+    WarningCard(
+        title = stringResource(R.string.link_findings_title),
+        lines = result.findings.map { "• " + stringResource(ResultText.finding(it)) },
+    )
+}
+
+/**
+ * What a Pix code says (plan I1, first step). Everything was written by whoever made the code, so
+ * the card is labelled as such and the person is sent to the bank app; a valid CRC is never shown
+ * as a check that passed, and only a broken one gets a line.
+ */
+@Composable
+private fun PixDetails(code: PixCode?) {
+    if (code == null) {
+        Text(stringResource(R.string.pix_unreadable), style = MaterialTheme.typography.titleMedium)
+        return
+    }
+    if (!code.crcValid) {
+        WarningCard(
+            title = stringResource(R.string.pix_crc_invalid_title),
+            lines = listOf(stringResource(R.string.pix_crc_invalid)),
+        )
+    }
+    // Locals, because properties of a class from :core cannot be smart cast here.
+    val amount = code.amountBrl ?: code.amount
+    val keyType = code.keyType
+    val shownKey = code.shownKey
+    val url = code.url
     Card(
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-            contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            contentColor = MaterialTheme.colorScheme.onSurface,
         ),
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.link_findings_title), style = MaterialTheme.typography.titleMedium)
-            result.findings.forEach { Text("• " + stringResource(ResultText.finding(it))) }
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(
+                stringResource(R.string.pix_code_says),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            code.receiverName?.let {
+                Text(stringResource(R.string.pix_receiver, it), style = MaterialTheme.typography.titleMedium)
+            }
+            code.city?.let { Text(stringResource(R.string.pix_city, it)) }
+            when {
+                amount != null -> Text(stringResource(R.string.pix_amount, amount))
+                // A dynamic code's amount comes from the provider, not from the payer.
+                url == null -> Text(stringResource(R.string.pix_amount_open))
+            }
+            if (keyType != null && shownKey != null) {
+                Text(stringResource(R.string.pix_key, stringResource(ResultText.pixKeyType(keyType)), shownKey))
+            }
+            code.description?.let { Text(stringResource(R.string.pix_description, it)) }
+            val host = code.providerHost
+            if (host != null) Text(stringResource(R.string.pix_dynamic, host))
         }
+    }
+    Text(stringResource(R.string.pix_check_in_bank), style = MaterialTheme.typography.titleMedium)
+    Text(
+        stringResource(R.string.pix_written_by_author),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+/** The scanned text itself, set apart like a slip of paper so it reads as data, not as the app's words. */
+@Composable
+private fun RawContent(text: String) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        shape = MaterialTheme.shapes.small,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Text(
+            text,
+            style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
+            modifier = Modifier.padding(12.dp),
+        )
     }
 }
 
@@ -128,6 +199,7 @@ private fun shownContent(content: QrContent): String? = when (content) {
     is QrContent.Crypto -> content.address
     is QrContent.OtherApp -> content.uri
     is QrContent.PlainText -> content.text.ifEmpty { null }
-    is QrContent.Pix -> content.payload
+    // A Pix that could be read is shown field by field; the long code adds nothing there.
+    is QrContent.Pix -> content.payload.takeIf { content.code == null }
     else -> null
 }

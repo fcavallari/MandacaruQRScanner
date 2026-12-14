@@ -7,6 +7,7 @@ import com.mandacaru.qrscanner.core.Action
 import com.mandacaru.qrscanner.core.Coin
 import com.mandacaru.qrscanner.core.ContentKind
 import com.mandacaru.qrscanner.core.LinkFinding
+import com.mandacaru.qrscanner.core.PixKeyType
 import com.mandacaru.qrscanner.core.mandacaru.Refusal
 import com.mandacaru.qrscanner.core.mandacaru.RemoteVerdict
 
@@ -56,6 +57,16 @@ object ResultText {
         Coin.BITCOIN -> R.string.coin_bitcoin
         Coin.ETHEREUM -> R.string.coin_ethereum
         Coin.LITECOIN -> R.string.coin_litecoin
+    }
+
+    @StringRes
+    fun pixKeyType(type: PixKeyType): Int = when (type) {
+        PixKeyType.CPF -> R.string.pix_key_cpf
+        PixKeyType.CNPJ -> R.string.pix_key_cnpj
+        PixKeyType.PHONE -> R.string.pix_key_phone
+        PixKeyType.EMAIL -> R.string.pix_key_email
+        PixKeyType.RANDOM -> R.string.pix_key_random
+        PixKeyType.OTHER -> R.string.pix_key_other
     }
 
     /** Never green and never "seguro": "safe" only means Mandacaru found nothing. */
