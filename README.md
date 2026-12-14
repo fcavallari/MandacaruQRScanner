@@ -9,6 +9,12 @@ Leitor de QR code para Android que mostra o que o código faz antes de qualquer 
 
 Toda a classificação roda no aparelho. A consulta ao Mandacaru Scanner fica para uma próxima etapa.
 
+## Instalar
+
+Baixe a versão mais nova no celular: [mandacaru-qr-scanner.apk](https://github.com/fcavallari/MandacaruQRScanner/releases/latest/download/mandacaru-qr-scanner.apk). Ao abrir o arquivo, o Android pede permissão para o navegador instalar apps, porque o app não vem da Play Store.
+
+Requer Android 7.0 ou mais novo e o Google Play Services. As versões anteriores ficam em [Releases](https://github.com/fcavallari/MandacaruQRScanner/releases).
+
 ## Estrutura
 
 - `core/`: regras de classificação, checagens de link, ação principal e histórico, em Kotlin puro.

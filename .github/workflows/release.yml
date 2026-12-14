@@ -69,9 +69,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
+        # The same APK goes up twice: once with the version in its name, and once as
+        # mandacaru-qr-scanner.apk, so .../releases/latest/download/mandacaru-qr-scanner.apk
+        # always points at the newest release.
         run: |
           cp app/build/outputs/apk/release/app-release.apk "mandacaru-qr-scanner-$TAG.apk"
-          gh release create "$TAG" "mandacaru-qr-scanner-$TAG.apk" \
+          cp app/build/outputs/apk/release/app-release.apk mandacaru-qr-scanner.apk
+          gh release create "$TAG" "mandacaru-qr-scanner-$TAG.apk" mandacaru-qr-scanner.apk \
             --verify-tag --notes-from-tag --title "Mandacaru QR Scanner $TAG"
 
       - name: Remove the keystore
