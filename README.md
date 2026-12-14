@@ -6,8 +6,19 @@ Leitor de QR code para Android que mostra o que o código faz antes de qualquer 
 - **Checagens rápidas de link, sem internet.** Encurtadores, domínios que imitam outros, endereços numéricos e links que baixam instaladores recebem um aviso. Nenhum link é chamado de seguro.
 - **Uma frase para cada tipo de código.** Wi-Fi, ligação, SMS, contato, Pix, criptomoeda e códigos que abririam outro app.
 - **Histórico só no celular.** Nunca guarda o conteúdo de QR de login ou vinculação, nem senhas de Wi-Fi.
+- **Checar no Mandacaru, para convidados.** Na tela de um link, quem entrou com uma conta Google convidada pode pedir que o Mandacaru Scanner abra a página e diga o que viu.
 
-Toda a classificação roda no aparelho. A consulta ao Mandacaru Scanner fica para uma próxima etapa.
+A classificação continua toda no aparelho, sem internet e sem conta.
+
+## O que sai do celular
+
+Um link só sai do celular quando a pessoa toca em "Checar no Mandacaru" na tela dele. Nada é enviado sozinho, nem as leituras do histórico. Para checar, é preciso entrar com uma conta Google que o dono do Mandacaru convidou. O app guarda o e-mail no celular e o token de login só na memória.
+
+O pedido leva o link, o token de login e, quando o celular consegue gerar um, um token do Play Integrity. O Mandacaru guarda o link por até 30 dias. Checar um link de uso único (ingresso, pagamento, login) pode gastá-lo.
+
+A conta pode ser apagada pela tela "Conta do Mandacaru". Isso tira do Mandacaru a pessoa e a lista de scans dela. O e-mail continua na lista de convites até o dono tirá-lo, e os links enviados ficam no Mandacaru por até 30 dias, sem ligação com a conta. O histórico do celular não muda.
+
+Por isso o app pede duas permissões: internet e estado da rede. Não pede câmera.
 
 ## Instalar
 
@@ -48,3 +59,21 @@ git push origin v0.2.0
 O workflow assina o APK com a chave de release guardada nos secrets do repositório (`RELEASE_KEYSTORE_BASE64`, `RELEASE_KEYSTORE_PASSWORD` e `RELEASE_KEY_ALIAS`). Sem esses secrets, ele falha em vez de publicar um APK sem assinatura. A chave nunca entra no repositório. Guarde uma cópia do keystore e da senha fora do GitHub: sem eles, não dá para publicar atualizações que instalem por cima das versões anteriores.
 
 A v0.1.0 saiu com o APK de debug. Quem a instalou precisa desinstalá-la antes de instalar a v0.2.0.
+
+## Configurar a checagem no Mandacaru
+
+A checagem só aparece no app quando o build recebe o ID do cliente OAuth web do Google. Os três valores vêm de propriedades do Gradle ou de variáveis de ambiente, e nenhum fica no repositório:
+
+| Variável de ambiente | Propriedade do Gradle | Para quê |
+|---|---|---|
+| `MANDACARU_WEB_CLIENT_ID` | `mandacaruWebClientId` | ID do cliente OAuth web que a porta do Mandacaru aceita. Sem ele, a checagem fica escondida. |
+| `MANDACARU_CLOUD_PROJECT_NUMBER` | `mandacaruCloudProjectNumber` | Número do projeto no Google Cloud, para o Play Integrity. Opcional. |
+| `MANDACARU_GATE_URL` | `mandacaruGateUrl` | Endereço da porta. Padrão: `https://mandacaru.wafflemakers.xyz`. |
+
+O workflow de release lê os três das variáveis do repositório (Settings > Variables).
+
+O login Google só funciona num APK assinado com um certificado registrado no cliente OAuth Android do projeto. O APK de debug do CI usa uma chave descartável e não consegue entrar. Para testar um branch no celular antes do merge, rode o workflow de release à mão. Ele gera o APK de release assinado, com as variáveis do repositório, e o anexa à execução, sem publicar release:
+
+```bash
+gh workflow run release.yml --ref <branch>
+```
