@@ -3,6 +3,10 @@ name: Release
 # Pushing a tag such as v0.2.0 builds the signed APK and publishes a GitHub release with it.
 # The release notes come from the annotated tag's message.
 #
+# Running it by hand ("Run workflow", or `gh workflow run release.yml --ref <branch>`) builds
+# the same signed APK from any branch and attaches it to the run as an artifact, so a branch
+# can be tried on a phone before it merges. A manual run publishes no release.
+#
 # Needs three repository secrets:
 #   RELEASE_KEYSTORE_BASE64    the release keystore (.jks), base64-encoded
 #   RELEASE_KEYSTORE_PASSWORD  its password (also the key's password)
@@ -10,6 +14,7 @@ name: Release
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -24,6 +29,7 @@ jobs:
           fetch-depth: 0
 
       - name: Check the tag matches the app version
+        if: github.event_name == 'push'
         env:
           TAG: ${{ github.ref_name }}
         run: |
@@ -65,7 +71,18 @@ jobs:
           apksigner="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner"
           "$apksigner" verify --print-certs app/build/outputs/apk/release/app-release.apk
 
+      - name: Attach the APK to the run
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          # Branch names can hold "/", which artifact names cannot, so the commit names it.
+          name: mandacaru-qr-scanner-${{ github.sha }}
+          path: app/build/outputs/apk/release/app-release.apk
+          retention-days: 14
+          if-no-files-found: error
+
       - name: Publish release
+        if: github.event_name == 'push'
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
