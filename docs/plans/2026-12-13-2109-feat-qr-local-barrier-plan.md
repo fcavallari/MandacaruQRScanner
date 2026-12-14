@@ -144,6 +144,32 @@ Este plano cobre o leitor básico e a camada de classificação local (ideia I4)
   - I7, não enviar links de uso único: depende de I3 e usa a mesma camada de classificação local.
 - I1, Pix decodificado no celular: depende da camada de classificação local e substitui a linha neutra de R10. Pode seguir sem I3.
 - I6, entrada pelo "Compartilhar": usa a mesma classificação, e pode seguir sem I3.
+- I11, Play Store e outras plataformas: vem antes de I8, I9 e I10, começando pela Play Store, e pode seguir sem I3.
+- I8, reputação do link em serviços externos: depende de I3, que guarda a chave e a cota das APIs no servidor.
+- I9, idade do domínio: depende de I3.
+- I10, leituras em sequência: depende de I3, porque só faz falta quando a resposta demora.
+
+### Lacunas frente ao Is This QR Safe (2026-12-14)
+
+Comparação com o isthisqrsafe.com, feita a partir das páginas inicial, Sobre e de privacidade do site. Cada recurso que eles têm e nós não temos entrou no plano, como ideia nova ou dentro de uma ideia que já existia.
+
+| Recurso deles | Onde entra no nosso plano |
+|---|---|
+| Seguem todos os redirecionamentos e mostram o destino final, inclusive depois de encurtadores | Já coberto por I3 e I2: o Mandacaru devolve cada salto e o `final_url`. A tela de I2 precisa mostrar o destino final em destaque, porque hoje o encurtador só gera o aviso de R11. |
+| Reputação do link em mais de 70 motores (VirusTotal, urlscan) | **I8, nova.** Ver abaixo. |
+| Aviso de domínio registrado há pouco tempo | **I9, nova.** Ver abaixo. |
+| Aviso de link que baixa arquivo ou dispara pagamento | Já coberto: R11 acusa `.apk` no celular, o Mandacaru acusa download forçado, e Pix e cripto já têm tela própria (R9, R10). |
+| Ler QR de uma imagem enviada ou da galeria | Já coberto por I6. |
+| Fila de até cinco leituras ao mesmo tempo | **I10, nova.** Ver abaixo. |
+| Versão web, app para iOS e app nas lojas oficiais | **I11, nova.** Ver abaixo. |
+| Base pública de QR maliciosos detectados, com cidade de cada leitura | Não entra. Publicar o que a pessoa leu e onde contraria a promessa de que nada sai do celular sem ela pedir. Pode voltar como coleta opcional e anônima, se o dono quiser. |
+
+Ordem: I11 vem primeiro, porque não depende de I3. Em seguida vêm I8, I9 e I10, depois de I3.
+
+- **I11. Play Store e outras plataformas.** Primeiro a Play Store: tira o passo de instalar o APK fora da loja e traz o módulo do leitor já na instalação (KTD2). Depois, se fizer sentido, iOS: o `:core` em Kotlin puro pode virar Kotlin Multiplatform e ser reaproveitado, com uma interface nova por cima. Uma versão web fica para depois de iOS.
+- **I8. Reputação do link em serviços externos.** A porta do app (I3) consulta VirusTotal ou outro serviço de reputação junto com o scan do Mandacaru, e a tela de I2 mostra quantos motores acusaram o link. As duas fontes se completam: a reputação pega golpes já denunciados, e o Mandacaru pega o que ainda não foi denunciado pelo comportamento da página. A consulta é feita no servidor, para a chave e a cota não ficarem no celular. Nenhum motor acusar não vira "seguro" (R12). Antes de implementar, conferir a cota e os termos de uso da API escolhida para um app público.
+- **I9. Idade do domínio.** A porta do app (I3) consulta a data de registro do domínio (RDAP) e devolve um achado quando ele foi registrado há poucos dias. O limite de dias fica para o plano de I9. A consulta fica no servidor para manter R2: a camada local continua funcionando sem rede.
+- **I10. Leituras em sequência.** Com o Mandacaru, cada resultado leva dezenas de segundos. A pessoa pode ler o próximo QR enquanto o anterior é checado, e o app avisa quando cada resultado fica pronto. O tamanho da fila depende da capacidade do droplet e do limite de uso de I3.
 
 ### Dependencies / Assumptions
 
@@ -155,6 +181,7 @@ Este plano cobre o leitor básico e a camada de classificação local (ideia I4)
 
 - `docs/ideation/2026-12-13-mandacaru-qr-scanner-ideation.html`: ideia I4 e as outras seis, com a pesquisa de contexto.
 - `docs/ideation/grounding.md`: o resumo de contexto sobre o Mandacaru e o cenário de quishing.
+- isthisqrsafe.com (páginas inicial, `/about` e `/privacy`, lidas em 2026-12-14): base da seção de lacunas. O site se contradiz em dois pontos: a página inicial diz que é grátis e não fala em conta, e a política de privacidade exige login e cita pacotes pagos.
 - Unit 42 (Palo Alto Networks), pesquisa sobre QR codes com deep links de apps e o uso de links de login do Telegram.
 - Mandacaru, `api/main.py` em `~/WORK/MandacaruScanner/pnakotic`: `POST /scan` só aceita http(s) e devolve 422 para outros esquemas, então a camada local é a única que cobre esses QR.
 - Google ML Kit, Code Scanner (`developers.google.com/ml-kit/vision/barcode-scanning/code-scanner`): sem permissão de câmera; o módulo de leitura é baixado pelo Google Play services na instalação via Play Store (com o meta-data `barcode_ui`) ou no primeiro uso.
