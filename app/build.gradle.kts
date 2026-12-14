@@ -5,7 +5,12 @@ plugins {
 
 android {
     namespace = "com.mandacaru.qrscanner"
-    compileSdk = 37
+    // Compose 1.13 requires compiling against API 37.1.
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "com.mandacaru.qrscanner"
