@@ -32,6 +32,8 @@ There are two modules, and logic is deliberately pushed into `:core` so it can b
 Safety invariants that span several files:
 - `AccountLinkRules` runs **first** in `Classifier`, so a login or device-link code (Telegram, Signal, WhatsApp, Discord) can never be classified as a harmless type. The rules also look inside `intent:` wrappers and read web addresses the way a browser does (`WebAddress`).
 - `QrContent.AccountLink` keeps **no copy of the scanned text**. Its only action is `CLOSE`. `HistoryEntry` stores `content = null` for it, and `HistoryStore.updateCheck` refuses to put a Mandacaru check on anything but a link.
+- A Pix code is read on the phone by `PixCode`, which never throws; a payload it cannot read stays `QrContent.Pix` with `code = null`. Every Pix field was written by whoever made the code and anyone can compute a valid CRC, so a valid CRC is never shown as a check that passed. The screen always sends the person to the bank app.
+- The UI never uses green, the cactus included: green lives only in the launcher icon and the home illustration, because a green button or card could suggest something is safe.
 - History never stores Wi-Fi passwords. `HistoryEntry.summary` keeps only the SSID.
 - Any warning (a finding, `OtherApp`, or a warning verdict from Mandacaru) demotes `OPEN_LINK` from primary to secondary. Nothing is ever called "safe": `nothingSuspicious` means only that the quick checks found nothing.
 - `HistoryStore` is a JSON file (`history.json`, max 200 entries) written through a temp file and renamed. It decodes with `ignoreUnknownKeys`, and new fields must be optional or have defaults so old files still load.

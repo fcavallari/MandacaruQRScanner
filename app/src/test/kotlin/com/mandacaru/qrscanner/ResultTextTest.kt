@@ -5,6 +5,7 @@ import com.mandacaru.qrscanner.core.Action
 import com.mandacaru.qrscanner.core.Coin
 import com.mandacaru.qrscanner.core.ContentKind
 import com.mandacaru.qrscanner.core.LinkFinding
+import com.mandacaru.qrscanner.core.PixKeyType
 import com.mandacaru.qrscanner.core.mandacaru.Refusal
 import com.mandacaru.qrscanner.core.mandacaru.RemoteVerdict
 import com.mandacaru.qrscanner.ui.ResultText
@@ -45,6 +46,7 @@ class ResultTextTest {
             assertTrue(it.name, text(ResultText.barrierWhere(it)).isNotBlank())
         }
         Coin.entries.forEach { assertTrue(it.name, text(ResultText.coin(it)).isNotBlank()) }
+        PixKeyType.entries.forEach { assertTrue(it.name, text(ResultText.pixKeyType(it)).isNotBlank()) }
         Action.entries.forEach {
             assertTrue(it.name, text(ResultText.action(it, hasWarning = false)).isNotBlank())
             assertTrue(it.name, text(ResultText.action(it, hasWarning = true)).isNotBlank())
@@ -75,6 +77,13 @@ class ResultTextTest {
         assertEquals("Abrir mesmo assim", text(ResultText.action(Action.OPEN_LINK, hasWarning = true)))
         assertEquals("Abrir mesmo assim", text(ResultText.action(Action.OPEN_OTHER_APP, hasWarning = true)))
         assertEquals("Abrir no navegador", text(ResultText.action(Action.OPEN_LINK, hasWarning = false)))
+    }
+
+    @Test
+    fun pixScreenSendsThePersonToTheBankAndNeverVouchesForTheReceiver() {
+        assertTrue(texts.getValue("pix_check_in_bank").contains("app do banco"))
+        assertTrue(texts.getValue("pix_written_by_author").contains("quem gerou o código"))
+        assertTrue(texts.getValue("pix_dynamic").contains("%1\$s"))
     }
 
     @Test

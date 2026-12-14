@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A janela já nasce cor de areia, para não piscar branco antes do Compose desenhar. -->
+    <style name="Theme.Mandacaru" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/areia</item>
+        <item name="android:statusBarColor">@color/areia</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+
+    <color name="areia">#FFFAF4EA</color>
+</resources>

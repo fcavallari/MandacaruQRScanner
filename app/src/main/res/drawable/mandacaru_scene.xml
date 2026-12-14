@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ilustração da tela inicial: o mandacaru do ícone, com o sol atrás e um pedaço de chão,
+     sobre fundo transparente. Decorativa: o verde fica só aqui e no ícone, nunca em botões ou estados. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="130dp"
+    android:viewportWidth="80"
+    android:viewportHeight="65">
+    <group
+        android:translateX="-14"
+        android:translateY="-24">
+        <path
+            android:fillColor="#FFF2B95B"
+            android:pathData="M29,52 A25,25 0 1 1 79,52 A25,25 0 1 1 29,52 Z" />
+        <path
+            android:fillColor="#FFDDBF89"
+            android:pathData="M16,85 Q54,77 92,85 Q54,91 16,85 Z" />
+        <path
+            android:fillColor="#FF3E6B47"
+            android:pathData="M47,85 V37 A7,7 0 0 1 61,37 V85 Z M47,66 H40 A7,7 0 0 1 33,59 V47 A5,5 0 0 1 43,47 V56 H47 Z M61,58 H68 A7,7 0 0 0 75,51 V39 A5,5 0 0 0 65,39 V48 H61 Z" />
+        <path
+            android:strokeColor="#FF2A4A31"
+            android:strokeWidth="1.2"
+            android:strokeLineCap="round"
+            android:pathData="M51.5,36 V83 M56.5,36 V83 M38,46 V60 M70,38 V52" />
+        <path
+            android:fillColor="#FFFFF7E8"
+            android:pathData="M50.8,30.5 A3.2,3.2 0 1 1 57.2,30.5 A3.2,3.2 0 1 1 50.8,30.5 Z" />
+        <path
+            android:fillColor="#FFE8B04A"
+            android:pathData="M52.8,30.5 A1.2,1.2 0 1 1 55.2,30.5 A1.2,1.2 0 1 1 52.8,30.5 Z" />
+        <path
+            android:fillColor="#FFB3245E"
+            android:pathData="M67.8,34.2 A2.2,2.2 0 1 1 72.2,34.2 A2.2,2.2 0 1 1 67.8,34.2 Z" />
+    </group>
+</vector>
