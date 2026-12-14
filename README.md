@@ -29,3 +29,14 @@ O módulo do app entra no build quando há um SDK Android (`ANDROID_HOME` ou `sd
 ```
 
 O CI roda os três comandos e guarda o APK de debug como artefato.
+
+## Releases
+
+Enviar uma tag anotada `v*` publica uma release no GitHub com o APK. A mensagem da tag vira a nota da release:
+
+```bash
+git tag -a v0.1.0 -m "Notas da versão"
+git push origin v0.1.0
+```
+
+Ainda não há chave de assinatura de release, então o APK publicado é o build de debug e a release sai marcada como pré-lançamento.

@@ -1,0 +1,42 @@
+name: Release
+
+# Pushing a tag such as v0.1.0 builds the APK and publishes a GitHub release with it.
+# The release notes come from the annotated tag's message.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Fetch the annotated tag itself, so its message can become the release notes.
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Test
+        run: ./gradlew :core:test :app:testDebugUnitTest
+
+      # There is no release signing key yet, so the APK is the debug-signed build.
+      - name: Build APK
+        run: ./gradlew :app:assembleDebug
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk "mandacaru-qr-scanner-$TAG.apk"
+          gh release create "$TAG" "mandacaru-qr-scanner-$TAG.apk" \
+            --verify-tag --prerelease --notes-from-tag --title "Mandacaru QR Scanner $TAG"
