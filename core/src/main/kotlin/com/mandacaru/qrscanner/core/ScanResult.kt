@@ -1,5 +1,7 @@
 package com.mandacaru.qrscanner.core
 
+import com.mandacaru.qrscanner.core.mandacaru.RemoteVerdict
+
 enum class Action {
     CLOSE, OPEN_LINK, COPY, OPEN_OTHER_APP, OPEN_WIFI_SETTINGS, COPY_WIFI_PASSWORD, OPEN_DIALER, OPEN_SMS, ADD_CONTACT,
 }
@@ -13,9 +15,19 @@ data class ScanResult(
     val findings: List<LinkFinding>,
     val primary: Action,
     val secondary: List<Action>,
+    /** Mandacaru's verdict, once the person asked for it. */
+    val remoteVerdict: RemoteVerdict? = null,
 ) {
     val hasWarning: Boolean
-        get() = content is QrContent.AccountLink || content is QrContent.OtherApp || findings.isNotEmpty()
+        get() = content is QrContent.AccountLink || content is QrContent.OtherApp || findings.isNotEmpty() ||
+            remoteVerdict?.isWarning == true
+
+    /** This result with Mandacaru's verdict counted as one more signal when choosing the main action. */
+    fun withRemote(verdict: RemoteVerdict): ScanResult {
+        if (content !is QrContent.Link) return this
+        val (primary, secondary) = linkActions(warning = findings.isNotEmpty() || verdict.isWarning)
+        return copy(primary = primary, secondary = secondary, remoteVerdict = verdict)
+    }
 
     /** Only a link whose quick checks all ran and found nothing. Never means the site is safe. */
     val nothingSuspicious: Boolean
@@ -35,9 +47,7 @@ data class ScanResult(
                 // A login or device-link code can only be dismissed: never opened, never copied.
                 is QrContent.AccountLink -> Action.CLOSE to emptyList()
                 is QrContent.OtherApp -> Action.CLOSE to listOf(Action.OPEN_OTHER_APP)
-                is QrContent.Link ->
-                    if (findings.isEmpty()) Action.OPEN_LINK to listOf(Action.COPY, Action.CLOSE)
-                    else Action.COPY to listOf(Action.OPEN_LINK, Action.CLOSE)
+                is QrContent.Link -> linkActions(warning = findings.isNotEmpty())
                 is QrContent.Wifi -> Action.OPEN_WIFI_SETTINGS to
                     listOfNotNull(Action.COPY_WIFI_PASSWORD.takeIf { content.password != null }, Action.CLOSE)
                 is QrContent.Phone -> Action.OPEN_DIALER to listOf(Action.CLOSE)
@@ -45,5 +55,10 @@ data class ScanResult(
                 is QrContent.Contact -> Action.ADD_CONTACT to listOf(Action.CLOSE)
                 is QrContent.Crypto, is QrContent.Pix, is QrContent.PlainText -> Action.COPY to listOf(Action.CLOSE)
             }
+
+        /** With any warning, opening drops to a secondary action. */
+        private fun linkActions(warning: Boolean): Pair<Action, List<Action>> =
+            if (warning) Action.COPY to listOf(Action.OPEN_LINK, Action.CLOSE)
+            else Action.OPEN_LINK to listOf(Action.COPY, Action.CLOSE)
     }
 }

@@ -22,9 +22,21 @@ import com.mandacaru.qrscanner.R
 import com.mandacaru.qrscanner.core.Action
 import com.mandacaru.qrscanner.core.QrContent
 import com.mandacaru.qrscanner.core.ScanResult
+import com.mandacaru.qrscanner.core.mandacaru.RemoteResult
 
+/**
+ * [remote] is Mandacaru's finished check, when there is one; [result] should already weigh it.
+ * [mandacaru] is the check's section, shown while there is no result. A [readOnly] screen, opened
+ * from the history, offers only to copy: the history never opens anything.
+ */
 @Composable
-fun ResultScreen(result: ScanResult, onAction: (Action) -> Unit) {
+fun ResultScreen(
+    result: ScanResult,
+    onAction: (Action) -> Unit,
+    remote: RemoteResult? = null,
+    readOnly: Boolean = false,
+    mandacaru: (@Composable () -> Unit)? = null,
+) {
     val content = result.content
     Scaffold { padding ->
         Column(
@@ -40,6 +52,8 @@ fun ResultScreen(result: ScanResult, onAction: (Action) -> Unit) {
                 style = MaterialTheme.typography.headlineSmall,
                 modifier = Modifier.semantics { heading() },
             )
+            if (remote != null) RemoteVerdictCard(remote)
+
             details(content).forEach { Text(it, style = MaterialTheme.typography.bodyLarge) }
 
             if (content is QrContent.Link) LinkVerdict(result)
@@ -48,7 +62,13 @@ fun ResultScreen(result: ScanResult, onAction: (Action) -> Unit) {
                 Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.secondary)
             }
 
-            ActionButtons(result.primary, result.secondary, result.hasWarning, onAction)
+            if (remote != null) RemoteDetails(remote) else mandacaru?.invoke()
+
+            if (readOnly) {
+                ActionButtons(Action.COPY, emptyList(), result.hasWarning, onAction)
+            } else {
+                ActionButtons(result.primary, result.secondary, result.hasWarning, onAction)
+            }
         }
     }
 }

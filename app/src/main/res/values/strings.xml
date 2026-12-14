@@ -92,4 +92,62 @@
     <string name="history_clear_confirm_no">Cancelar</string>
     <string name="history_with_warning">Com aviso</string>
     <string name="back">Voltar</string>
+
+    <!-- Checagem no Mandacaru, na tela do link -->
+    <string name="mandacaru_section_title">Checagem no Mandacaru</string>
+    <string name="mandacaru_section_body">O Mandacaru abre a página em vários navegadores e conta o que viu. O link só sai do celular se você tocar no botão.</string>
+    <string name="mandacaru_one_time_warning">Checar um link de uso único, como de ingresso, pagamento ou login, pode gastá-lo.</string>
+    <string name="mandacaru_check">Checar no Mandacaru</string>
+    <string name="mandacaru_signed_in_as">Entrou como %1$s. Toque para checar este link.</string>
+    <string name="mandacaru_checking">Checando no Mandacaru…</string>
+    <string name="mandacaru_waiting_for">Esperando há %1$s. Você pode sair desta tela: o resultado fica no histórico.</string>
+    <string name="mandacaru_try_again">Tentar de novo</string>
+
+    <!-- Resultado do Mandacaru -->
+    <string name="remote_verdict_malicious">Perigoso</string>
+    <string name="remote_verdict_suspicious">Suspeito</string>
+    <string name="remote_verdict_safe">Nada encontrado pelo Mandacaru.</string>
+    <string name="remote_verdict_unknown">Não consegui verificar esta página.</string>
+    <string name="remote_final_url">Destino final: %1$s</string>
+    <string name="remote_redirects">Redirecionamentos: %1$d</string>
+    <string name="remote_cloaking_yes">A página mudou conforme o aparelho que a abriu (cloaking).</string>
+    <string name="remote_cloaking_no">A página não mudou conforme o aparelho que a abriu.</string>
+    <string name="remote_observations">Observações anotadas pelo Mandacaru: %1$s</string>
+    <string name="remote_observations_capped">5 ou mais</string>
+
+    <!-- Recusas da checagem -->
+    <string name="refusal_not_invited">Sua conta ainda não foi convidada para checar links no Mandacaru.</string>
+    <string name="refusal_sign_in_again">Entre de novo na Conta do Mandacaru para continuar.</string>
+    <string name="refusal_rate_limited">Você chegou ao limite de checagens no Mandacaru. Tente de novo em %1$d min.</string>
+    <string name="refusal_rate_limited_later">Você chegou ao limite de checagens no Mandacaru. Tente de novo mais tarde.</string>
+    <string name="refusal_host_not_allowed">Este link leva a um endereço local ou privado, e o Mandacaru não visita endereços assim.</string>
+    <string name="refusal_not_a_web_link">O Mandacaru não aceitou este link para checagem.</string>
+    <string name="refusal_unavailable">O Mandacaru não está disponível agora. Tente de novo mais tarde.</string>
+    <string name="refusal_no_internet">A checagem no Mandacaru precisa de internet. Confira a conexão e tente de novo.</string>
+    <string name="refusal_unknown">Algo deu errado ao falar com o Mandacaru. Tente de novo mais tarde.</string>
+
+    <!-- Checagem no Mandacaru, no histórico -->
+    <string name="history_verdict_malicious">Mandacaru: perigoso</string>
+    <string name="history_verdict_suspicious">Mandacaru: suspeito</string>
+    <string name="history_verdict_safe">Mandacaru: nada encontrado</string>
+    <string name="history_verdict_unknown">Mandacaru: não consegui verificar</string>
+    <string name="history_check_waiting">Mandacaru: checando…</string>
+    <string name="history_check_interrupted">Mandacaru: interrompido</string>
+    <string name="history_check_no_internet">Mandacaru: sem internet, checo de novo quando o app abrir</string>
+    <string name="history_check_sign_in">Mandacaru: entre de novo na Conta do Mandacaru para ver o resultado</string>
+
+    <!-- Conta do Mandacaru -->
+    <string name="home_account">Conta do Mandacaru</string>
+    <string name="account_title">Conta do Mandacaru</string>
+    <string name="account_signed_out_body">Entre com a conta Google que foi convidada para checar links no Mandacaru.</string>
+    <string name="account_sign_in">Entrar com a conta Google</string>
+    <string name="account_signed_in_as">Você entrou como %1$s.</string>
+    <string name="account_sign_out">Sair</string>
+    <string name="account_delete">Apagar minha conta</string>
+    <string name="account_deleting">Apagando a conta…</string>
+    <string name="account_deleted">Sua conta foi apagada do Mandacaru.</string>
+    <string name="account_delete_confirm_title">Apagar sua conta no Mandacaru?</string>
+    <string name="account_delete_confirm_body">Sua conta e a lista dos seus scans serão apagadas do Mandacaru, e os scans ligados a ela deixam de aparecer para você. O histórico deste celular continua. Seu e-mail fica na lista de convites até o dono do Mandacaru tirá-lo de lá. Os links que você enviou ficam no Mandacaru por até 30 dias.</string>
+    <string name="account_delete_confirm_yes">Apagar conta</string>
+    <string name="account_delete_confirm_no">Cancelar</string>
 </resources>
