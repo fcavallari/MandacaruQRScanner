@@ -31,6 +31,9 @@ class CheckCoordinatorTest {
     /** When each request reached the gate, in virtual milliseconds. */
     private val sentAt = mutableListOf<Long>()
 
+    /** The Google account signed in on the phone. */
+    private var signedInAs: String? = null
+
     @AfterTest
     fun cleanup() {
         dir.deleteRecursively()
@@ -39,7 +42,13 @@ class CheckCoordinatorTest {
     private fun TestScope.coordinator(): CheckCoordinator {
         val timed = Transport { request -> sentAt += testScheduler.currentTime; gate.send(request) }
         val client = QrClient(timed, appVersion = "1.0", idTokens = FakeIdTokens())
-        return CheckCoordinator(client, history, backgroundScope, clock = { testScheduler.currentTime })
+        return CheckCoordinator(
+            client,
+            history,
+            backgroundScope,
+            clock = { testScheduler.currentTime },
+            currentAccount = { signedInAs },
+        )
     }
 
     private fun link(url: String = "https://exemplo.com/promo"): String {
@@ -48,8 +57,10 @@ class CheckCoordinatorTest {
         return entry.id!!
     }
 
-    private fun pendingLink(scanId: String): String =
-        link("https://exemplo.com/$scanId").also { history.updateCheck(it, MandacaruCheck(scanId, CheckStatus.PENDING)) }
+    private fun pendingLink(scanId: String, account: String? = null): String =
+        link("https://exemplo.com/$scanId").also {
+            history.updateCheck(it, MandacaruCheck(scanId, CheckStatus.PENDING, account = account))
+        }
 
     private fun check(id: String) = history.load().single { it.id == id }.check
 
@@ -119,6 +130,36 @@ class CheckCoordinatorTest {
     @Test
     fun vanishedScanIsStoredAsUnknown() = runTest {
         endsAsUnknown { reply(404, """{"detail": "not_found"}""") }
+    }
+
+    @Test
+    fun followUpRefusedForGoodIsStoredAsUnknown() = runTest {
+        endsAsUnknown { reply(403, """{"detail": "not_allowed"}""") }
+    }
+
+    @Test
+    fun followUpRefusedForIntegrityIsStoredAsUnknown() = runTest {
+        endsAsUnknown { reply(403, """{"detail": "integrity_failed"}""") }
+    }
+
+    @Test
+    fun unexpectedAnswerToAFollowUpIsStoredAsUnknown() = runTest {
+        endsAsUnknown { reply(500, "<html>erro</html>") }
+    }
+
+    @Test
+    fun lapsedSignInStopsTheFollowUpAndKeepsItPending() = runTest {
+        val id = link()
+        gate.reply(202, FakeTransport.queued("s1")).reply(401).reply(401)
+        val coordinator = coordinator()
+
+        coordinator.submit(id, "https://exemplo.com/promo")
+        runCurrent()
+        advanceSeconds(3600)
+
+        assertEquals(3, gate.requests.size)
+        assertEquals(CheckState.Stopped(Refusal.SignInAgain), coordinator.states.value[id])
+        assertEquals(CheckStatus.PENDING, check(id)?.status)
     }
 
     private fun TestScope.endsAsUnknown(lastReply: FakeTransport.() -> Unit) {
@@ -202,6 +243,83 @@ class CheckCoordinatorTest {
     }
 
     @Test
+    fun aSentCheckRemembersTheAccountItWasSentWith() = runTest {
+        signedInAs = "ana@exemplo.com"
+        val id = link()
+        gate.reply(202, FakeTransport.queued("s1"))
+        val coordinator = coordinator()
+
+        coordinator.submit(id, "https://exemplo.com/promo")
+        runCurrent()
+
+        assertEquals(MandacaruCheck("s1", CheckStatus.PENDING, account = "ana@exemplo.com"), check(id))
+    }
+
+    @Test
+    fun resumingLeavesAnotherAccountsChecksPending() = runTest {
+        signedInAs = "bia@exemplo.com"
+        val ana = pendingLink("a", account = "ana@exemplo.com")
+        val bia = pendingLink("b", account = "bia@exemplo.com")
+        // Sent before checks recorded their account: taken as the signed-in person's.
+        val older = pendingLink("c")
+        gate.reply(200, FakeTransport.completed("x")).reply(200, FakeTransport.completed("x"))
+        val coordinator = coordinator()
+
+        coordinator.resumePending()
+        runCurrent()
+
+        assertEquals(setOf("/qr/scans/b", "/qr/scans/c"), gate.requests.map { it.path }.toSet())
+        assertEquals(CheckStatus.PENDING, check(ana)?.status)
+        assertNull(coordinator.states.value[ana])
+        assertEquals(CheckStatus.DONE, check(bia)?.status)
+        assertEquals(CheckStatus.DONE, check(older)?.status)
+    }
+
+    @Test
+    fun aFollowUpUnderWayStopsWhenAnotherAccountSignsIn() = runTest {
+        signedInAs = "ana@exemplo.com"
+        val id = link()
+        gate.reply(202, FakeTransport.queued("s1")).reply(404, """{"detail": "not_found"}""")
+        val coordinator = coordinator()
+        coordinator.submit(id, "https://exemplo.com/promo")
+        runCurrent()
+
+        signedInAs = "bia@exemplo.com"
+        advanceSeconds(3600)
+
+        assertEquals(listOf("POST"), gate.requests.map { it.method })
+        assertEquals(MandacaruCheck("s1", CheckStatus.PENDING, account = "ana@exemplo.com"), check(id))
+        assertNull(coordinator.states.value[id])
+    }
+
+    @Test
+    fun signedOutResumingStillAsksAboutEveryCheck() = runTest {
+        pendingLink("a", account = "ana@exemplo.com")
+        gate.reply(200, FakeTransport.running("a"))
+        val coordinator = coordinator()
+
+        coordinator.resumePending()
+        runCurrent()
+
+        assertEquals(listOf("/qr/scans/a"), gate.requests.map { it.path })
+    }
+
+    @Test
+    fun deletingTheAccountLeavesAnotherAccountsChecksPending() = runTest {
+        signedInAs = "bia@exemplo.com"
+        val ana = pendingLink("a", account = "ana@exemplo.com")
+        val bia = pendingLink("b", account = "bia@exemplo.com")
+        gate.reply(204)
+        val coordinator = coordinator()
+
+        assertNull(coordinator.deleteAccount())
+
+        assertEquals(listOf("DELETE"), gate.requests.map { it.method })
+        assertEquals(CheckStatus.PENDING, check(ana)?.status)
+        assertEquals(CheckStatus.INTERRUPTED, check(bia)?.status)
+    }
+
+    @Test
     fun deletingTheAccountWaitsForTheCallOnTheWire() = runTest {
         val id = pendingLink("s1")
         val onTheWire = CompletableDeferred<Unit>()
@@ -261,5 +379,67 @@ class CheckCoordinatorTest {
 
         assertEquals(1, gate.requests.size)
         assertEquals(emptyMap(), coordinator.states.value)
+    }
+
+    @Test
+    fun unreadableHistoryMeansNothingPendingAndTheCheckStillFinishes() = runTest {
+        // A directory where the file should be: every read and write fails.
+        File(dir, "history.json").mkdirs()
+        gate.reply(202, FakeTransport.queued("s1")).reply(200, FakeTransport.completed("s1"))
+        val coordinator = coordinator()
+
+        coordinator.resumePending()
+        coordinator.submit("e1", "https://exemplo.com/promo")
+        runCurrent()
+        advanceSeconds(3600)
+
+        assertEquals(listOf("POST", "GET"), gate.requests.map { it.method })
+        assertIs<CheckState.Done>(coordinator.states.value["e1"])
+    }
+
+    @Test
+    fun fullStorageStillShowsTheResultAndLetsTheAccountGo() = runTest {
+        val id = link()
+        val waiting = pendingLink("s0")
+        // Reads still work, but no new history file can be written.
+        File(dir, "history.json.tmp").mkdirs()
+        gate.reply(202, FakeTransport.queued("s1")).reply(200, FakeTransport.completed("s1")).reply(204)
+        val coordinator = coordinator()
+
+        coordinator.submit(id, "https://exemplo.com/promo")
+        runCurrent()
+        advanceSeconds(3600)
+        assertIs<CheckState.Done>(coordinator.states.value[id])
+        assertNull(check(id))
+
+        assertNull(coordinator.deleteAccount())
+        assertEquals(listOf("POST", "GET", "DELETE"), gate.requests.map { it.method })
+        assertEquals(CheckStatus.PENDING, check(waiting)?.status)
+        assertNull(coordinator.states.value[waiting])
+    }
+
+    @Test
+    fun deletingTheAccountAfterClearingTheHistoryStillWaitsForTheCallOnTheWire() = runTest {
+        val id = link()
+        val onTheWire = CompletableDeferred<Unit>()
+        gate.replyAfter(onTheWire, 202, FakeTransport.queued("s1")).reply(204)
+        val coordinator = coordinator()
+        coordinator.submit(id, "https://exemplo.com/promo")
+        runCurrent()
+
+        history.clear()
+        coordinator.stopAll()
+        val deletion = async { coordinator.deleteAccount() }
+        runCurrent()
+        assertEquals(listOf("POST"), gate.requests.map { it.method })
+        assertFalse(deletion.isCompleted)
+
+        onTheWire.complete(Unit)
+        runCurrent()
+        assertNull(deletion.await())
+        assertEquals(listOf("POST", "DELETE"), gate.requests.map { it.method })
+
+        advanceSeconds(3600)
+        assertEquals(2, gate.requests.size)
     }
 }

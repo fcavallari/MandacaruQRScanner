@@ -141,6 +141,24 @@ class HistoryTest {
     }
 
     @Test
+    fun checkSavedWithoutAnAccountStillLoads() {
+        store.file.writeText(
+            """[{"timestampMillis":1,"kind":"LINK","content":"https://exemplo.com","id":"e1",""" +
+                """"check":{"scanId":"s1","status":"PENDING"}}]""",
+        )
+        assertEquals(pending, store.load().single().check)
+        assertNull(store.pendingChecks().single().check?.account)
+    }
+
+    @Test
+    fun checkKeepsTheAccountItWasSentWith() {
+        val link = entry("https://exemplo.com")
+        store.add(link)
+        store.updateCheck(link.id!!, pending.copy(account = "ana@exemplo.com"))
+        assertEquals("ana@exemplo.com", store.load().single().check?.account)
+    }
+
+    @Test
     fun pendingChecksListsOnlyPendingOnes() {
         val waiting = entry("https://um.example")
         val finished = entry("https://dois.example")

@@ -22,6 +22,11 @@ data class MandacaruCheck(
     /** Set once [status] is [CheckStatus.DONE]. */
     val result: RemoteResult? = null,
     val finishedAtMillis: Long? = null,
+    /**
+     * The Google account it was sent with: the gate shows a scan only to its owner. Null for
+     * checks saved before this was recorded, taken as the signed-in person's.
+     */
+    val account: String? = null,
 )
 
 @Serializable

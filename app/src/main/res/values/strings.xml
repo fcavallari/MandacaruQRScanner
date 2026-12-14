@@ -135,7 +135,6 @@
     <string name="history_check_interrupted">Mandacaru: interrompido</string>
     <string name="history_check_no_internet">Mandacaru: sem internet, checo de novo quando o app abrir</string>
     <string name="history_check_sign_in">Mandacaru: entre de novo na Conta do Mandacaru para ver o resultado</string>
-    <string name="history_check_later">Mandacaru: sem resposta agora, checo de novo quando o app abrir</string>
 
     <!-- Conta do Mandacaru -->
     <string name="home_account">Conta do Mandacaru</string>

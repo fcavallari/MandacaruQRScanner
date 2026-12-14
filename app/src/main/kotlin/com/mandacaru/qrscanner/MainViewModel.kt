@@ -17,10 +17,12 @@ import com.mandacaru.qrscanner.core.QrContent
 import com.mandacaru.qrscanner.core.ScanResult
 import com.mandacaru.qrscanner.core.mandacaru.CheckCoordinator
 import com.mandacaru.qrscanner.core.mandacaru.CheckState
+import com.mandacaru.qrscanner.core.mandacaru.CheckTap
 import com.mandacaru.qrscanner.core.mandacaru.QrClient
 import com.mandacaru.qrscanner.core.mandacaru.Refusal
 import com.mandacaru.qrscanner.core.mandacaru.RemoteResult
 import com.mandacaru.qrscanner.core.mandacaru.UrlConnectionTransport
+import com.mandacaru.qrscanner.core.mandacaru.signInLost
 import com.mandacaru.qrscanner.mandacaru.GoogleSignIn
 import com.mandacaru.qrscanner.mandacaru.MandacaruConfig
 import com.mandacaru.qrscanner.mandacaru.PlayIntegrity
@@ -66,7 +68,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             idTokens = tokens,
             integrityTokens = MandacaruConfig.cloudProjectNumber?.let { PlayIntegrity(application, it) },
         )
-        CheckCoordinator(client, history, viewModelScope, System::currentTimeMillis)
+        CheckCoordinator(client, history, viewModelScope, System::currentTimeMillis, currentAccount = { tokens.email })
     }
 
     val mandacaruEnabled: Boolean
@@ -157,15 +159,22 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
      * sent on a later tap.
      */
     fun checkLink() {
-        val coordinator = coordinator ?: return
-        val current = screen as? Screen.Result ?: return
-        val entryId = current.entryId ?: return
-        val link = current.result.content as? QrContent.Link ?: return
+        val current = screen as? Screen.Result
+        val entryId = current?.entryId
+        val link = current?.result?.content as? QrContent.Link
+        val tap = CheckTap.of(
+            enabled = coordinator != null,
+            isLink = entryId != null && link != null,
+            online = online(),
+            signedIn = accountEmail != null,
+        )
+        if (tap == CheckTap.NOTHING) return
         mandacaruNotice = null
-        when {
-            !online() -> mandacaruNotice = Refusal.NoInternet
-            accountEmail == null -> signIn()
-            else -> {
+        when (tap) {
+            CheckTap.NOTHING -> Unit
+            CheckTap.NO_INTERNET -> mandacaruNotice = Refusal.NoInternet
+            CheckTap.SIGN_IN -> signIn()
+            CheckTap.SEND -> if (coordinator != null && entryId != null && link != null) {
                 // A check the gate already accepted is followed again instead of sent twice;
                 // submit does nothing for it.
                 coordinator.resumePending()
@@ -234,10 +243,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             var previous = emptyMap<String, CheckState>()
             coordinator.states.collect { states ->
                 checks = states
-                // Offline, renewing fails too, and that must not sign the person out.
-                if (states.any { (id, state) -> state == SIGN_IN_AGAIN && previous[id] != state } && online()) {
-                    forgetSignIn()
-                }
+                if (signInLost(previous, states, online = { online() })) forgetSignIn()
                 previous = states
             }
         }
@@ -282,6 +288,5 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private companion object {
         const val TAG = "MandacaruQR"
-        val SIGN_IN_AGAIN = CheckState.Stopped(Refusal.SignInAgain)
     }
 }

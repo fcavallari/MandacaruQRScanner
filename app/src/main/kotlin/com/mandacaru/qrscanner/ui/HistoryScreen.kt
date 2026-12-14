@@ -174,7 +174,6 @@ private fun checkStatus(entry: HistoryEntry, live: CheckState?, signedIn: Boolea
         // Still signed in means renewing failed only for lack of a connection.
         live is CheckState.Stopped && live.refusal == Refusal.SignInAgain ->
             if (signedIn) R.string.history_check_no_internet else R.string.history_check_sign_in
-        live is CheckState.Stopped -> R.string.history_check_later
         !signedIn -> R.string.history_check_sign_in
         else -> R.string.history_check_waiting
     }
