@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ideação: leitor de QR code Android com o Mandacaru</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1f2421; --muted: #5b625d; --line: #dcd8cf;
+    --card: #ffffff; --accent: #2f6b4f; --accent-tint: #e6f0ea;
+    --warn: #8a5a00; --warn-tint: #fbf0d9; --bad: #9b2c2c; --bad-tint: #f8e3e1;
+    --info-tint: #e8eef6; --info: #2c4f7c;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+    font: 17px/1.6 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 22px 80px; }
+  h1, h2, h3 { font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; line-height: 1.25; }
+  h1 { font-size: 2rem; margin: 0 0 6px; letter-spacing: -0.01em; }
+  h2 { font-size: 1.35rem; margin: 56px 0 14px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  h3 { font-size: 1.12rem; margin: 0 0 10px; }
+  .eyebrow { font: 600 0.78rem/1 -apple-system, "Segoe UI", Roboto, sans-serif; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 10px; }
+  .lede { color: var(--muted); margin: 4px 0 0; }
+  details.meta { margin: 18px 0 0; font: 0.88rem/1.5 -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--muted); }
+  details.meta dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; margin: 8px 0 0; }
+  details.meta dt { font-family: ui-monospace, Menlo, monospace; }
+  details.meta dd { margin: 0; }
+  ul, ol { padding-left: 1.3em; }
+  li { margin: 4px 0; }
+  code { font: 0.86em ui-monospace, Menlo, Consolas, monospace; background: #efece5; padding: 1px 5px; border-radius: 4px; }
+  .jump { font: 0.95rem/1.5 -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px 14px 36px; }
+  .jump a { color: var(--accent); text-decoration: none; }
+  .jump a:hover { text-decoration: underline; }
+  article.idea { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px 24px; margin: 22px 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; font: 600 0.76rem/1 -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .chip { padding: 5px 9px; border-radius: 999px; background: #efece5; color: var(--fg); }
+  .chip.axis { background: var(--info-tint); color: var(--info); }
+  .chip.conf { background: var(--accent-tint); color: var(--accent); }
+  .chip.cx { background: var(--warn-tint); color: var(--warn); }
+  article.idea dl { margin: 0; }
+  article.idea dt { font: 600 0.8rem/1.3 -apple-system, "Segoe UI", Roboto, sans-serif; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-top: 14px; }
+  article.idea dd { margin: 4px 0 0; }
+  .basis-tag { font: 600 0.78rem ui-monospace, Menlo, monospace; color: var(--accent); }
+  figure { margin: 18px 0 4px; overflow-x: auto; }
+  figure svg { display: block; max-width: 100%; height: auto; min-width: 520px; }
+  figcaption { font: 0.82rem/1.4 -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--muted); margin-top: 6px; }
+  .table-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font: 0.92rem/1.45 -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--card); }
+  th, td { text-align: left; vertical-align: top; padding: 9px 11px; border-bottom: 1px solid var(--line); }
+  th { background: #f2efe8; font-weight: 600; }
+  .callout { background: var(--warn-tint); border-radius: 10px; padding: 14px 18px; margin: 16px 0; }
+  footer.composition-signal { margin-top: 64px; padding-top: 14px; border-top: 1px solid var(--line); font: 0.82rem/1.5 -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <div class="eyebrow">Ideação</div>
+  <h1>Leitor de QR code Android que consulta o Mandacaru antes de abrir</h1>
+  <p class="lede"><time datetime="2026-12-13">13 de dezembro de 2026</time> · Foco: um app Android que lê QR codes e, antes de abrir o link, manda a URL para o Mandacaru e mostra se o site é seguro.</p>
+  <details class="meta">
+    <summary>Document metadata</summary>
+    <dl>
+      <dt>date</dt><dd>2026-12-13</dd>
+      <dt>topic</dt><dd>mandacaru-qr-scanner</dd>
+      <dt>mode</dt><dd>elsewhere-software</dd>
+    </dl>
+  </details>
+</header>
+
+<section id="grounding-context">
+  <h2>Topic Context</h2>
+  <p><strong>O que o app chamaria.</strong> O Mandacaru (<code>~/WORK/MandacaruScanner/pnakotic</code>) tem um modo <em>URL probe</em>, feito para malvertising e ClickFix. <code>POST /scan</code> recebe a URL e devolve um <code>task_id</code>. O app consulta <code>/tasks/{id}/status</code> até concluir e depois lê <code>/tasks/{id}/results</code>. O Mandacaru abre a URL num Chrome de verdade como seis visitantes ao mesmo tempo: desktop, iPhone, Android, quem vem de uma busca no Google, Facebook no Android e Googlebot. Ele registra cada redirecionamento, popup, clique sequestrado, comando colado na área de transferência, download forçado, trava de navegador, formulário de senha que imita uma marca e regra YARA que bateu, e tira um screenshot da página. O resultado é uma nota de 0 a 1 (pesos ajustados à mão), a lista de achados decisivos e o destino de cada perfil. A resposta não traz um veredicto em palavras: os rótulos Malicioso (≥ 0,75), Suspeito (≥ 0,4), Observar (&gt; 0) e Benigno ficam no painel web (<code>frontend/src/lib/format.ts:137-143</code>).</p>
+  <p><strong>Restrições declaradas.</strong> A API não tem autenticação ("Don't expose it publicly as-is"), não tem limite de requisições e só aceita <code>http(s)</code>. Roda num único droplet de 4 vCPU / 8 GB, com um mantenedor só. Todos os perfis saem do mesmo IP de datacenter, então o Mandacaru não pega quem disfarça a página por IP ou país. Os resultados ficam guardados por 30 dias. "Limpo não é prova."</p>
+  <p><strong>O que a verificação no código acrescentou.</strong> A detecção de páginas de bloqueio anti-robô (Cloudflare e afins) existe só nos levantamentos de site (<code>engine.py:1070-1086</code>) e não aparece no resultado do URL probe (<code>api/main.py:198-215</code>). <code>compare_profiles=false</code> funciona (<code>engine.py:391</code>), mas os seis perfis já rodam em paralelo, então rodar um só quase não acelera a resposta (<code>engine.py:381-383</code>). O ganho é de capacidade, não de tempo.</p>
+  <p><strong>Contexto externo.</strong> Os apps de "QR seguro" que existem (Kaspersky QR Scanner, Norton Snap, apps pequenos com Safe Browsing) consultam reputação: URL desconhecida não recebe aviso nenhum. Nenhum abre a página num navegador remoto com vários perfis. As páginas de quishing se escondem atrás de desafios Turnstile para o rastreador não ver o conteúdo (Unit 42, Check Point). Os QR dinâmicos e os encurtadores trocam de destino depois de impressos. No Brasil, a fraude mais cara nem passa por um site: adesivo de Pix trocado em parquímetro, feira e restaurante, malware que troca o QR do Pix no checkout (Procon-SP, set/2026) e Pix dentro de boleto falso. A orientação oficial é conferir o recebedor à mão no app do banco. Não achei app que decodifique o BR Code no celular. Cerca de 3% dos QR codes são deep links de apps; 44,7% desses são do Telegram, e 97% dos QR do Telegram são links de login. QR de vinculação de aparelho do WhatsApp e do Signal servem para roubar a conta. O phishing por QR em e-mail quintuplicou no fim de 2025, quase sempre dentro de PDFs.</p>
+</section>
+
+<section id="topic-axes">
+  <h2>Topic Axes</h2>
+  <ol>
+    <li><strong>O que o QR carrega:</strong> URL, Pix, Wi-Fi, login de app, deep link.</li>
+    <li><strong>A espera e o momento da checagem:</strong> latência, quando checar, validade do veredicto.</li>
+    <li><strong>O veredicto na tela:</strong> como mostrar seguro, inseguro ou desconhecido, e a decisão de abrir.</li>
+    <li><strong>A ligação com o Mandacaru:</strong> autenticação, capacidade, privacidade, o que volta para o backend.</li>
+    <li><strong>De onde vêm os links:</strong> câmera, compartilhar a partir do WhatsApp ou do e-mail, imagens, e quem usa o app.</li>
+  </ol>
+</section>
+
+<section id="ranked-ideas">
+  <h2>Ranked Ideas</h2>
+  <ol class="jump">
+    <li><a href="#i1">I1. Pix: mostrar quem vai receber, decodificado no celular</a></li>
+    <li><a href="#i2">I2. Tela de veredicto: uma ação, uma proibição, e "não consegui ver" nunca verde</a></li>
+    <li><a href="#i3">I3. Uma porta do app na frente do Mandacaru</a></li>
+    <li><a href="#i4">I4. Barreira para QR de login e de vinculação de aparelho</a></li>
+    <li><a href="#i5">I5. Abrir o que foi visto e reconferir na hora de abrir</a></li>
+    <li><a href="#i6">I6. Receber links e imagens pelo "Compartilhar"</a></li>
+    <li><a href="#i7">I7. Não detonar links de uso único ou pessoais</a></li>
+  </ol>
+
+  <article class="idea" id="i1">
+    <h3>I1. Pix: mostrar quem vai receber, decodificado no celular</h3>
+    <div class="chips"><span class="chip axis">O que o QR carrega</span><span class="chip conf">Confiança 85%</span><span class="chip cx">Complexidade média</span></div>
+    <dl>
+      <dt>Description</dt>
+      <dd>Quando o QR é um BR Code (Pix), o app decodifica os campos EMV no próprio celular, sem chamar o Mandacaru. Ele valida o CRC16 e mostra num cartão grande: "Você vai pagar R$ 12,00 para ESTACIONAMENTO ZONA AZUL, São Paulo, chave CNPJ ••.123/0001-••". Sinaliza CRC inválido, chave de pessoa física (CPF ou celular) num adesivo que diz ser de uma empresa, e valor ou cidade fora do esperado. O app guarda localmente os recebedores que a pessoa já confirmou, e quem já pagou o mesmo parquímetro ou restaurante vê "mesmo recebedor da última vez" ou "recebedor diferente". Uma variante mais forte vem da leitura de volta da aviação: o app pergunta primeiro "para quem você acha que está pagando?" e só depois mostra o nome, porque as pessoas confirmam sem pensar um nome que já está na tela. Se o Pix for dinâmico, a URL que ele carrega vai para o Mandacaru como qualquer outra.</dd>
+      <dt>Basis</dt>
+      <dd><span class="basis-tag">external:</span> Procon-SP (set/2026) sobre malware que troca o QR e o copia-e-cola do Pix em checkouts reais; adesivos falsos em parquímetros, feiras e restaurantes; 1.041 decisões do TJ-SP sobre boleto falso entre jun/2025 e ago/2026. A orientação oficial é manual ("confira nome e CPF/CNPJ no app do banco"), e a pesquisa não achou app que decodifique o BR Code localmente. <span class="basis-tag">direct:</span> a API do Mandacaru recusa qualquer esquema que não seja <code>http(s)</code> (422), então Pix estático não tem como passar por ele. <span class="basis-tag">reasoned:</span> o Pix cai na hora e não volta, e o nome num adesivo falso costuma parecer plausível. A única forma de acrescentar informação ao que o banco já mostra é comparar com o que a pessoa esperava ou já viu antes.</dd>
+      <dt>Rationale</dt>
+      <dd>É a fraude por QR mais cara e mais frequente para quem está no Brasil, e um app que só checa URL não vê nada dela. É também o único recurso que funciona sem o Mandacaru: com o droplet fora do ar, sem sinal ou antes de existir qualquer autenticação. Isso dá ao app um motivo próprio para ser instalado.</dd>
+      <dt>Downsides</dt>
+      <dd>Fica fora do pedido original ("verificar se o site é seguro"), então pode competir com ele pelo título do app. Guardar recebedores por lugar sem permissão de localização exige que a pessoa nomeie o lugar. A leitura de volta acrescenta um passo a cada pagamento. O parser de EMV tem casos chatos (campos aninhados, Pix dinâmico com URL de PSP).</dd>
+      <dt>Confidence</dt><dd>85%</dd>
+      <dt>Complexity</dt><dd>Medium</dd>
+    </dl>
+    <figure>
+      <svg viewBox="0 0 640 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hoje: escanear, abrir o banco, conferir o nome sozinho. Com o app: escanear, o app mostra quem recebe e compara com o esperado, depois o banco.">
+        <style>.t{font:13px -apple-system,Segoe UI,Roboto,sans-serif;fill:#1f2421}.h{font:600 12px -apple-system,Segoe UI,Roboto,sans-serif;fill:#5b625d}</style>
+        <text class="h" x="10" y="20">HOJE</text>
+        <rect x="10" y="30" width="150" height="40" rx="8" fill="#efece5"/><text class="t" x="85" y="55" text-anchor="middle">Escaneia o adesivo</text>
+        <rect x="200" y="30" width="190" height="40" rx="8" fill="#efece5"/><text class="t" x="295" y="55" text-anchor="middle">Abre direto no banco</text>
+        <rect x="430" y="30" width="200" height="40" rx="8" fill="#f8e3e1"/><text class="t" x="530" y="55" text-anchor="middle">Confere o nome sozinho</text>
+        <line x1="160" y1="50" x2="196" y2="50" stroke="#5b625d" stroke-width="1.5"/><polygon points="196,46 200,50 196,54" fill="#5b625d"/>
+        <line x1="390" y1="50" x2="426" y2="50" stroke="#5b625d" stroke-width="1.5"/><polygon points="426,46 430,50 426,54" fill="#5b625d"/>
+        <text class="h" x="10" y="110">COM O APP</text>
+        <rect x="10" y="120" width="150" height="40" rx="8" fill="#efece5"/><text class="t" x="85" y="145" text-anchor="middle">Escaneia o adesivo</text>
+        <rect x="200" y="120" width="190" height="40" rx="8" fill="#e6f0ea"/><text class="t" x="295" y="145" text-anchor="middle">App: quem recebe e quanto</text>
+        <rect x="430" y="120" width="200" height="40" rx="8" fill="#e6f0ea"/><text class="t" x="530" y="145" text-anchor="middle">Igual ao esperado? Banco</text>
+        <line x1="160" y1="140" x2="196" y2="140" stroke="#5b625d" stroke-width="1.5"/><polygon points="196,136 200,140 196,144" fill="#5b625d"/>
+        <line x1="390" y1="140" x2="426" y2="140" stroke="#5b625d" stroke-width="1.5"/><polygon points="426,136 430,140 426,144" fill="#5b625d"/>
+      </svg>
+      <figcaption>A conferência deixa de depender só da atenção da pessoa: o app lê o recebedor e compara com o que ela esperava.</figcaption>
+    </figure>
+  </article>
+
+  <article class="idea" id="i2">
+    <h3>I2. Tela de veredicto: uma ação, uma proibição, e "não consegui ver" nunca verde</h3>
+    <div class="chips"><span class="chip axis">O veredicto na tela</span><span class="chip conf">Confiança 80%</span><span class="chip cx">Complexidade média</span></div>
+    <dl>
+      <dt>Description</dt>
+      <dd>A tela tem quatro estados: <strong>Perigoso</strong>, <strong>Suspeito</strong>, <strong>Nada encontrado</strong> (nunca "Seguro") e <strong>Não consegui ver a página</strong>. O último cobre bloqueio anti-robô, site que recusou o scanner, tempo esgotado e falha ao carregar, e nunca aparece em verde nem tem "Abrir" como ação padrão. Cada estado tem uma ação dominante e uma frase em português simples, escrita como proibição, no estilo de rótulo de produto perigoso: "Esta página vai pedir para você colar algo no computador. Não cole." "Não instale nada que vier dela." "Não digite sua senha da Microsoft aqui." Se a pessoa abrir mesmo assim, a proibição fica fixada numa notificação enquanto a página estiver aberta. A imagem principal é o screenshot do perfil que corresponde à origem do link (<code>mobile-android</code> para a câmera, <code>facebook-android</code> para link compartilhado do Facebook). Assim, muitas vezes ver a página já basta e nem é preciso abri-la. Quando os perfis caem em lugares diferentes, aparecem dois screenshots lado a lado: "no computador, um cardápio; no seu celular, um login da Microsoft". Os achados técnicos ficam atrás de um "Por quê?".</dd>
+      <dt>Basis</dt>
+      <dd><span class="basis-tag">direct:</span> o resultado não traz veredicto em palavras, e o painel transforma qualquer nota 0 em "Benigno" (<code>format.ts:137-143</code>), então uma página bloqueada que o scanner nunca viu sairia verde. A detecção de bloqueio só existe nos levantamentos de site (<code>engine.py:1070-1086</code>) e não chega ao resultado do URL probe (<code>api/main.py:198-215</code>). Os screenshots por perfil ficam em <code>profiles/&lt;perfil&gt;/</code> e o <code>variants</code> já vem no resultado. Os achados decisivos (comando na área de transferência, executável, trava de navegador) estão no README, nas linhas 145-149. <span class="basis-tag">external:</span> páginas de quishing atrás de Turnstile (Unit 42, Check Point); rótulos GHS e de remédio dizem o que não fazer, não explicam a química.</dd>
+      <dt>Rationale</dt>
+      <dd>A pior falha possível do app é um sinal verde numa página que o scanner nunca viu, e o atacante faz isso de propósito. Uma nota de 0 a 1 não diz nada para família ou para o público. Uma proibição específica ainda protege quem ignora o aviso e abre o link.</dd>
+      <dt>Downsides</dt>
+      <dd>Exige trabalho no Mandacaru: levar a detecção de bloqueio para o URL probe e expor um motivo de "não verificado" no resultado. Existe a escolha entre decidir o veredicto no servidor ou no app; no servidor, o painel e futuros clientes usam a mesma palavra. A faixa Suspeito tem ruído conhecido (o próprio autor reconhece), e falta definir o que o botão faz nela.</dd>
+      <dt>Confidence</dt><dd>80%</dd>
+      <dt>Complexity</dt><dd>Medium</dd>
+    </dl>
+    <figure>
+      <svg viewBox="0 0 640 90" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Quatro estados: Perigoso, Suspeito, Nada encontrado, Não consegui ver. Só Nada encontrado tem Abrir como ação padrão.">
+        <style>.t{font:600 13px -apple-system,Segoe UI,Roboto,sans-serif}.s{font:12px -apple-system,Segoe UI,Roboto,sans-serif;fill:#5b625d}</style>
+        <rect x="5" y="10" width="148" height="70" rx="10" fill="#f8e3e1"/><text class="t" x="79" y="40" text-anchor="middle" fill="#9b2c2c">Perigoso</text><text class="s" x="79" y="62" text-anchor="middle">Não abrir</text>
+        <rect x="163" y="10" width="148" height="70" rx="10" fill="#fbf0d9"/><text class="t" x="237" y="40" text-anchor="middle" fill="#8a5a00">Suspeito</text><text class="s" x="237" y="62" text-anchor="middle">Ver screenshot</text>
+        <rect x="321" y="10" width="148" height="70" rx="10" fill="#e6f0ea"/><text class="t" x="395" y="40" text-anchor="middle" fill="#2f6b4f">Nada encontrado</text><text class="s" x="395" y="62" text-anchor="middle">Abrir</text>
+        <rect x="479" y="10" width="156" height="70" rx="10" fill="#e8eef6"/><text class="t" x="557" y="40" text-anchor="middle" fill="#2c4f7c">Não consegui ver</text><text class="s" x="557" y="62" text-anchor="middle">Ver screenshot</text>
+      </svg>
+      <figcaption>"Não consegui ver" é um estado próprio, nunca uma nota zero que vira verde.</figcaption>
+    </figure>
+  </article>
+
+  <article class="idea" id="i3">
+    <h3>I3. Uma porta do app na frente do Mandacaru</h3>
+    <div class="chips"><span class="chip axis">A ligação com o Mandacaru</span><span class="chip conf">Confiança 75%</span><span class="chip cx">Complexidade média a alta</span></div>
+    <dl>
+      <dt>Description</dt>
+      <dd>O app nunca fala direto com o Mandacaru. Ele passa por uma porta pequena que dá um token revogável para cada instalação (ou para cada pessoa do time), limita requisições por token e por site, aceita só o URL probe e esconde todo o resto (levantamento de site, artefatos de outros usuários). A porta também guarda veredictos recentes por URL normalizada com validade curta, de minutos a horas, porque QR dinâmico muda: a centésima pessoa que escaneia o mesmo cartaz recebe a resposta na hora, com a idade ("checado há 9 min"). E ela informa a fila ("2 na sua frente, uns 40 s") em vez de mostrar um spinner sem fim. Quem é o usuário decide o tamanho disso: se for só você e a família, uma VPN ou lista de IPs pode bastar; para o time de HEs, tokens por pessoa; para o público, a atestação do Play Integrity entra na conta.</dd>
+      <dt>Basis</dt>
+      <dd><span class="basis-tag">direct:</span> README:463, "CORS is open (*) by default and the API has no authentication. Don't expose it publicly as-is"; a verificação não achou autenticação nem limite em <code>src/api</code>. P2:137-138 lista "Rate limits and a per-site cap" e "Real auth on the API... MC, Jetpack or a Slack bot could call it" como pendências para a adoção. Um droplet de 4 vCPU abre seis contextos de Chrome por scan. <span class="basis-tag">reasoned:</span> um APK com o endereço do droplet vira um serviço aberto de abrir URLs para qualquer um, e esconder o endereço não resolve. Um QR impresso é o caso ideal de cache, porque muita gente lê o mesmo código.</dd>
+      <dt>Rationale</dt>
+      <dd>É o que decide se o app pode sair do seu celular. Também é a decisão de autenticação que o P2 diz que bloqueia a adoção pelo SecOps: construir o app obriga a tomar essa decisão uma vez, para todos os clientes.</dd>
+      <dt>Downsides</dt>
+      <dd>É trabalho de backend fora do app Android, num projeto com um mantenedor só. Cache tem dois riscos: veredicto velho para QR dinâmico, e página que muda o conteúdo conforme o horário. Fazer a consulta por prefixo de hash, como o Safe Browsing, é exagero para um droplet só. O Play Integrity exige um servidor para verificar os tokens.</dd>
+      <dt>Confidence</dt><dd>75%</dd>
+      <dt>Complexity</dt><dd>Medium–High</dd>
+    </dl>
+    <figure>
+      <svg viewBox="0 0 640 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="App Android para a porta (token, limite, cache, fila) para o Mandacaru privado.">
+        <style>.t{font:600 13px -apple-system,Segoe UI,Roboto,sans-serif;fill:#1f2421}.s{font:12px -apple-system,Segoe UI,Roboto,sans-serif;fill:#5b625d}</style>
+        <rect x="10" y="30" width="140" height="60" rx="10" fill="#efece5"/><text class="t" x="80" y="65" text-anchor="middle">App Android</text>
+        <rect x="210" y="10" width="220" height="100" rx="10" fill="#e6f0ea"/><text class="t" x="320" y="35" text-anchor="middle">Porta do app</text>
+        <text class="s" x="320" y="57" text-anchor="middle">token por instalação · limite</text>
+        <text class="s" x="320" y="76" text-anchor="middle">cache curto por URL</text>
+        <text class="s" x="320" y="95" text-anchor="middle">posição na fila</text>
+        <rect x="490" y="30" width="140" height="60" rx="10" fill="#efece5"/><text class="t" x="560" y="57" text-anchor="middle">Mandacaru</text><text class="s" x="560" y="76" text-anchor="middle">fica privado</text>
+        <line x1="150" y1="60" x2="205" y2="60" stroke="#5b625d" stroke-width="1.5"/><polygon points="205,56 210,60 205,64" fill="#5b625d"/>
+        <line x1="430" y1="60" x2="485" y2="60" stroke="#5b625d" stroke-width="1.5"/><polygon points="485,56 490,60 485,64" fill="#5b625d"/>
+      </svg>
+      <figcaption>O Mandacaru continua sem expor nada; a porta é o único cliente que ele aceita.</figcaption>
+    </figure>
+  </article>
+
+  <article class="idea" id="i4">
+    <h3>I4. Barreira para QR de login e de vinculação de aparelho</h3>
+    <div class="chips"><span class="chip axis">O que o QR carrega</span><span class="chip conf">Confiança 80%</span><span class="chip cx">Complexidade baixa</span></div>
+    <dl>
+      <dt>Description</dt>
+      <dd>Logo depois de decodificar, o app classifica o conteúdo localmente, sem rede. Se for login do Telegram (<code>tg://login</code>, link de login no <code>t.me</code>), vinculação de aparelho do WhatsApp ou do Signal, ou outro QR do tipo "entre na conta" ou "vincule este aparelho", o app não abre e não manda para o Mandacaru. Ele mostra uma tela única, como um notário que lê a escritura em voz alta: "Este código dá a um computador que você não vê acesso completo e contínuo ao seu WhatsApp. Foi você que acabou de abrir o WhatsApp Web no seu computador?" A ação padrão é "Não vincular". A mesma camada local dá uma linha para os outros tipos (Wi-Fi, <code>tel:</code>, <code>smsto:</code>, <code>intent://</code>, endereço de cripto) e faz checagens instantâneas de URL: encurtador conhecido de QR dinâmico, punycode, host que é um IP, links de APK. Isso nunca substitui o scan do Mandacaru para <code>http(s)</code>: "localmente parece normal" não pula a checagem.</dd>
+      <dt>Basis</dt>
+      <dd><span class="basis-tag">external:</span> Unit 42: cerca de 3% dos QR codes são deep links, 44,7% desses do Telegram; 97% dos QR do Telegram são links de login, e uma em cada cinco páginas que hospedam um é maliciosa; QR de vinculação do WhatsApp e do Signal servem para roubar a conta. MEDUSA (USENIX Security 2023): QR montados para acionar funções escondidas em apps. <span class="basis-tag">direct:</span> <code>POST /scan</code> devolve 422 para qualquer esquema que não seja <code>http(s)</code>.</dd>
+      <dt>Rationale</dt>
+      <dd>O QR mais perigoso pode não ter URL nenhuma, e um app de "link seguro" que só checa URL passa confiança falsa justamente nesses casos. É a proteção mais barata e mais forte que o app pode ter, e funciona offline.</dd>
+      <dt>Downsides</dt>
+      <dd>Os formatos dos apps mudam, então a tabela de regras precisa de manutenção. A barreira atrapalha quem está vinculando o próprio aparelho. Falta decidir quais famílias de conteúdo entram na primeira versão.</dd>
+      <dt>Confidence</dt><dd>80%</dd>
+      <dt>Complexity</dt><dd>Low</dd>
+    </dl>
+  </article>
+
+  <article class="idea" id="i5">
+    <h3>I5. Abrir o que foi visto e reconferir na hora de abrir</h3>
+    <div class="chips"><span class="chip axis">A espera e o momento da checagem</span><span class="chip conf">Confiança 65%</span><span class="chip cx">Complexidade média</span></div>
+    <dl>
+      <dt>Description</dt>
+      <dd>O veredicto vale para o momento do scan, então "Abrir" não confia nele às cegas. Ao tocar em Abrir, o celular segue só a cadeia de redirecionamentos HTTP: sem renderizar, sem JavaScript, sem cookies. Depois compara com o caminho que o perfil <code>mobile-android</code> do Mandacaru percorreu. Se bater, abre direto o <code>final_url</code> que o Mandacaru viu, pulando o encurtador. Se não bater, não abre e explica: "o destino mudou desde a checagem" (QR dinâmico reapontado) ou "este link mostra uma coisa ao nosso scanner e outra ao seu celular", que é disfarce por IP ou país, o ponto cego que o Mandacaru documenta. Funciona como o "positive pay" dos bancos: na hora de pagar, compara com a lista registrada. Encurtadores e hosts de QR dinâmico ganham validade curta; domínios estáveis, mais longa.</dd>
+      <dt>Basis</dt>
+      <dd><span class="basis-tag">direct:</span> README:139, "All profiles leave from the same IP, so this catches user-agent, viewport and referrer cloaking, not IP or geo cloaking"; o resultado traz <code>final_url</code>, <code>hops</code> e <code>variants</code> (README:347). <span class="basis-tag">external:</span> o tráfego de encurtadores de QR cresceu 55% e depois 44% ao ano (Unit 42) e o destino muda depois da impressão; as sandboxes de e-mail checam de novo no momento do clique.</dd>
+      <dt>Rationale</dt>
+      <dd>Fecha numa só requisição barata a distância entre o que foi checado e o que a pessoa realmente abre, e cobre o ponto cego que o próprio README admite, sem mudar o backend.</dd>
+      <dt>Downsides</dt>
+      <dd>Seguir os redirecionamentos a partir do celular toca o servidor do atacante com o IP da pessoa (mesmo sem renderizar) e pode consumir link de uso único (veja I7). Redirecionamentos feitos em JavaScript não aparecem sem renderizar, então a comparação vê só parte do caminho. Discordâncias legítimas, como balanceamento de carga ou parâmetros de rastreio, vão gerar avisos falsos que precisam de tolerância.</dd>
+      <dt>Confidence</dt><dd>65%</dd>
+      <dt>Complexity</dt><dd>Medium</dd>
+    </dl>
+    <figure>
+      <svg viewBox="0 0 640 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Scan, Mandacaru registra o caminho, toque em Abrir, celular refaz só os redirecionamentos, compara; se bater abre o final_url, se não bater avisa.">
+        <style>.t{font:13px -apple-system,Segoe UI,Roboto,sans-serif;fill:#1f2421}</style>
+        <rect x="5" y="20" width="110" height="46" rx="8" fill="#efece5"/><text class="t" x="60" y="48" text-anchor="middle">Scan</text>
+        <rect x="140" y="20" width="140" height="46" rx="8" fill="#efece5"/><text class="t" x="210" y="40" text-anchor="middle">Mandacaru</text><text class="t" x="210" y="58" text-anchor="middle">grava o caminho</text>
+        <rect x="305" y="20" width="110" height="46" rx="8" fill="#efece5"/><text class="t" x="360" y="48" text-anchor="middle">Toca Abrir</text>
+        <rect x="440" y="20" width="195" height="46" rx="8" fill="#e8eef6"/><text class="t" x="537" y="40" text-anchor="middle">Celular refaz só os</text><text class="t" x="537" y="58" text-anchor="middle">redirecionamentos</text>
+        <line x1="115" y1="43" x2="136" y2="43" stroke="#5b625d" stroke-width="1.5"/><polygon points="136,39 140,43 136,47" fill="#5b625d"/>
+        <line x1="280" y1="43" x2="301" y2="43" stroke="#5b625d" stroke-width="1.5"/><polygon points="301,39 305,43 301,47" fill="#5b625d"/>
+        <line x1="415" y1="43" x2="436" y2="43" stroke="#5b625d" stroke-width="1.5"/><polygon points="436,39 440,43 436,47" fill="#5b625d"/>
+        <line x1="537" y1="66" x2="537" y2="86" stroke="#5b625d" stroke-width="1.5"/>
+        <line x1="400" y1="86" x2="600" y2="86" stroke="#5b625d" stroke-width="1.5"/>
+        <line x1="400" y1="86" x2="400" y2="96" stroke="#5b625d" stroke-width="1.5"/><polygon points="396,96 400,100 404,96" fill="#5b625d"/>
+        <line x1="600" y1="86" x2="600" y2="96" stroke="#5b625d" stroke-width="1.5"/><polygon points="596,96 600,100 604,96" fill="#5b625d"/>
+        <rect x="320" y="100" width="160" height="44" rx="8" fill="#e6f0ea"/><text class="t" x="400" y="127" text-anchor="middle">Bateu: abre o final_url</text>
+        <rect x="500" y="100" width="135" height="44" rx="8" fill="#f8e3e1"/><text class="t" x="567" y="127" text-anchor="middle">Mudou: avisa</text>
+      </svg>
+      <figcaption>Uma requisição leve na hora do toque, comparada com o que o scanner registrou.</figcaption>
+    </figure>
+  </article>
+
+  <article class="idea" id="i6">
+    <h3>I6. Receber links e imagens pelo "Compartilhar"</h3>
+    <div class="chips"><span class="chip axis">De onde vêm os links</span><span class="chip conf">Confiança 75%</span><span class="chip cx">Complexidade baixa a média</span></div>
+    <dl>
+      <dt>Description</dt>
+      <dd>O app aparece no menu "Compartilhar" do Android para texto e imagem, e no "Abrir com" para links <code>http(s)</code>. Tem também um botão "escolher da galeria". Um link suspeito do WhatsApp, do SMS ou do e-mail vai para o app antes do navegador. Um QR que chegou dentro de uma imagem ou print no próprio celular, que a câmera não consegue ler, é decodificado localmente pelo ML Kit a partir da imagem, sem permissão de câmera. Quando há vários QR na mesma imagem, cada um aparece separado. PDF fica para depois, porque é a parte cara.</dd>
+      <dt>Basis</dt>
+      <dd><span class="basis-tag">external:</span> Kaspersky: e-mails de phishing com QR passaram de 46.969 (ago/2025) para 249.723 (nov/2025), quase sempre dentro de PDFs; 68% do quishing mira o celular. Os intent filters <code>ACTION_SEND</code> e "Abrir com" e a leitura de QR em imagem estática pelo ML Kit são recursos padrão do Android. <span class="basis-tag">direct:</span> o mesmo <code>POST /scan</code> serve para qualquer URL, então nada muda no backend.</dd>
+      <dt>Rationale</dt>
+      <dd>A câmera só cobre o adesivo na rua; o volume maior de golpe chega por chat e e-mail, onde a pessoa já está com o celular na mão. Também é a entrada que os HEs usariam no dia a dia ("um cliente mandou este link"), o que gera uso real para o piloto que o P2 pede.</dd>
+      <dt>Downsides</dt>
+      <dd>Amplia o produto de "leitor de QR" para "checador de links", o que pode diluir o foco da primeira versão. Mais entradas significam mais carga no droplet, o que reforça a necessidade de I3. PDF exige renderizar páginas no celular.</dd>
+      <dt>Confidence</dt><dd>75%</dd>
+      <dt>Complexity</dt><dd>Low–Medium</dd>
+    </dl>
+  </article>
+
+  <article class="idea" id="i7">
+    <h3>I7. Não detonar links de uso único ou pessoais</h3>
+    <div class="chips"><span class="chip axis">A ligação com o Mandacaru</span><span class="chip conf">Confiança 60%</span><span class="chip cx">Complexidade baixa</span></div>
+    <dl>
+      <dt>Description</dt>
+      <dd>Antes de enviar uma URL, o app procura localmente sinais de link de uso único ou pessoal: caminhos de login mágico ou de troca de senha, callbacks de OAuth, tokens longos e aleatórios na query (<code>token=</code>, <code>code=</code>, <code>session=</code>), identificadores de ingresso ou de boleto. Nesses casos ele pergunta: "Checar este link pode gastá-lo ou expor dados seus, e ele fica guardado no servidor por 30 dias. Checar mesmo assim?" Ou manda só origem e caminho. O app também avisa uma vez, no começo, que toda URL checada fica guardada por 30 dias.</dd>
+      <dt>Basis</dt>
+      <dd><span class="basis-tag">direct:</span> README:328, scans com mais de 30 dias (<code>RETENTION_DAYS</code>) são apagados com resultados, artefatos e scripts, ou seja, até lá ficam guardados; README:139, cada um dos seis perfis carrega a URL. <span class="basis-tag">reasoned:</span> seis carregamentos simultâneos de um link de uso único podem consumi-lo ou fazer o scanner entrar na conta, e aí o clique real da pessoa falha e o token pessoal fica num servidor sem autenticação.</dd>
+      <dt>Rationale</dt>
+      <dd>O app pode deixar a experiência pior do que não ter app nenhum: quebrar o link da própria pessoa ou vazar o token dela. É uma regra barata que evita esse dano e deixa clara a política de privacidade.</dd>
+      <dt>Downsides</dt>
+      <dd>A detecção é heurística: um falso positivo significa que um link perigoso não foi checado, então o padrão precisa ser decidido com cuidado. Mais uma pergunta na frente da pessoa. Conversa com I5, que também toca o link na hora de abrir.</dd>
+      <dt>Confidence</dt><dd>60%</dd>
+      <dt>Complexity</dt><dd>Low</dd>
+    </dl>
+  </article>
+</section>
+
+<section id="rejection-summary">
+  <h2>Rejection Summary</h2>
+  <p>Cerca de 46 ideias brutas, de 5 lentes, viraram 21 candidatas e 3 combinações depois da remoção de duplicatas. Um verificador independente checou a base de cada uma contra o código do Mandacaru.</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>#</th><th>Ideia</th><th>Motivo do corte</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Primeira resposta rápida com um perfil, depois os seis</td><td>Base refutada: os seis perfis já rodam em paralelo num só navegador (<code>engine.py:381-383</code>), então um perfil leva quase o mesmo tempo. O ganho de capacidade foi para I3; resultados progressivos exigiriam outro backend.</td></tr>
+      <tr><td>2</td><td>Disparar o scan enquanto a câmera ainda mira</td><td>Gasta capacidade escassa e manda ao servidor URLs que a pessoa não escolheu checar; conflita com I3 e I7.</td></tr>
+      <tr><td>3</td><td>Histórico do mesmo adesivo no celular</td><td>QR estático não muda de conteúdo; detectar destino trocado exige reconferir no servidor, o que já está em I5. A parte útil (recebedor do Pix por lugar) ficou em I1.</td></tr>
+      <tr><td>4</td><td>Caixa de quarentena: escaneia agora, decide depois</td><td>Contradiz a validade do veredicto (só vale na hora). Só a fila offline se sustenta, e é detalhe de implementação.</td></tr>
+      <tr><td>5</td><td>App como sensor de campo para o Mandacaru</td><td>Precisa de volume que um app de um mantenedor não terá, e briga com privacidade. Um botão "estava certo?" só para o autor é a versão crível, e é pequena demais para entrar na lista.</td></tr>
+      <tr><td>6</td><td>Celulares como sondas de IP de operadora</td><td>Faz o celular da vítima visitar o site hostil, contra a promessa do app, e exige um endpoint de coleta que qualquer um poderia envenenar. A versão segura é I5.</td></tr>
+      <tr><td>7</td><td>Modo família e modo analista</td><td>Duas interfaces para um mantenedor só; o link para o painel é trivial.</td></tr>
+      <tr><td>8</td><td>Credenciais-isca em formulários de phishing</td><td>O checkout test run é específico do WooCommerce, fica dentro do site e bloqueia o envio, então não há o que reaproveitar. Seria um driver novo e grande, que pertence ao roadmap do Mandacaru, não ao app.</td></tr>
+      <tr><td>9</td><td>Segunda leitura humana para a faixa Suspeito</td><td>Transforma o autor em plantonista dos links dos outros e manda os links para uma pessoa; só faria sentido como recurso de família.</td></tr>
+      <tr><td>10</td><td>Camada local instantânea (isolada)</td><td>Básico obrigatório, não decisão de produto; incorporada a I4.</td></tr>
+      <tr><td>11</td><td>Screenshot como resposta / perfil escolhido pela origem / tela de decisão (isoladas)</td><td>A mesma tela; unidas em I2.</td></tr>
+      <tr><td>12</td><td>Cache compartilhado por prefixo de hash (isolado)</td><td>Exagero para um droplet só; a versão simples entrou em I3.</td></tr>
+      <tr><td>13</td><td>Memória de adesivos (Pix por lugar + histórico)</td><td>O histórico pouco acrescenta e "lugar" não tem chave confiável sem localização; ficou só o recebedor salvo, em I1.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Todos os cinco eixos têm pelo menos uma ideia sobrevivente.</p>
+</section>
+
+<footer class="composition-signal">Composto em 2026-12-13T14:30Z pelo ce-ideate a partir do pedido do usuário (app Android leitor de QR code que consulta o Mandacaru antes de abrir o link), com base em <code>~/WORK/MandacaruScanner/pnakotic</code> e <code>p2-draft-mandacaru-secops.md</code>.</footer>
+</main>
+</body>
+</html>
