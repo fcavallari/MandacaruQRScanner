@@ -1,0 +1,206 @@
+package com.mandacaru.qrscanner.core
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertNotEquals
+
+class ClassifierTest {
+
+    private fun barrierApp(raw: String): AccountApp? =
+        (Classifier.classify(raw) as? QrContent.AccountLink)?.app
+
+    // --- Login and device-link codes: these must never reach any other type. ---
+
+    // Telegram QR login, https://core.telegram.org/api/qr-login
+    @Test
+    fun telegramLoginIsBlocked() {
+        assertEquals(AccountApp.TELEGRAM, barrierApp("tg://login?token=AQJjYWJj"))
+    }
+
+    @Test
+    fun telegramLoginIgnoresCase() {
+        assertEquals(AccountApp.TELEGRAM, barrierApp("TG://LOGIN?token=abc"))
+    }
+
+    @Test
+    fun telegramLoginWithoutSlashesIsBlocked() {
+        assertEquals(AccountApp.TELEGRAM, barrierApp("tg:login?token=abc"))
+    }
+
+    @Test
+    fun telegramLoginWrappedInAndroidIntentIsBlocked() {
+        assertEquals(AccountApp.TELEGRAM, barrierApp("intent://login?token=abc#Intent;scheme=tg;end"))
+    }
+
+    // Signal device linking. Example from Signal-Desktop ts/util/signalRoutes.std.ts;
+    // Signal-Android's manifest also still registers the older tsdevice: scheme for linking.
+    @Test
+    fun signalLinkDeviceIsBlocked() {
+        assertEquals(
+            AccountApp.SIGNAL,
+            barrierApp("sgnl://linkdevice?uuid=gCkj0T2xiSUaPRhMYiF24w&pub_key=7RshtQrb3UTMowITe79uW9dgw_CLTGWenj0OT80i0HpH"),
+        )
+        assertEquals(AccountApp.SIGNAL, barrierApp("tsdevice:/?uuid=x&pub_key=y"))
+    }
+
+    @Test
+    fun whatsAppLinkIsBlocked() {
+        assertEquals(AccountApp.WHATSAPP, barrierApp(WhatsAppSample.QR))
+        assertEquals(AccountApp.WHATSAPP, barrierApp(WhatsAppSample.QR.replace("https://wa.me", "HTTPS://WWW.WA.ME")))
+    }
+
+    @Test
+    fun ordinaryWhatsAppChatLinkIsLink() {
+        assertIs<QrContent.Link>(Classifier.classify("https://wa.me/5511999999999"))
+    }
+
+    @Test
+    fun emailListIsNotWhatsApp() {
+        assertNotEquals(AccountApp.WHATSAPP, barrierApp("fulano@email.com, beltrano@email.com"))
+        assertIs<QrContent.PlainText>(Classifier.classify("fulano@email.com, beltrano@email.com"))
+    }
+
+    // Discord remote auth, https://docs.discord.food/remote-authentication/desktop
+    @Test
+    fun discordRemoteAuthIsBlocked() {
+        assertEquals(AccountApp.DISCORD, barrierApp("https://discord.com/ra/abc"))
+    }
+
+    @Test
+    fun everyDiscordHostIsBlocked() {
+        for (host in listOf("ptb.discord.com", "canary.discord.com", "discordapp.com", "www.discord.com")) {
+            assertEquals(AccountApp.DISCORD, barrierApp("http://$host/ra/abc"), host)
+        }
+    }
+
+    // --- Rewrites built to slip past the barrier. Android's Intent.parseUri reads the
+    // "#Intent;" part from the last '#', percent-decodes values, lets a later scheme= win,
+    // and without scheme= uses the text after "intent:" as the address. ---
+
+    @Test
+    fun intentWrapperRewritesAreBlocked() {
+        val wrapped = listOf(
+            "intent:tg://login?token=abc#Intent;end",
+            "intent://login?token=abc#Intent;scheme=t%67;end",
+            "intent://login?token=abc#Intent;scheme=http;scheme=tg;end",
+            "intent://login?token=abc#Intent;scheme=http;end#Intent;scheme=tg;end",
+            "intent:tg://login?token=abc",
+        )
+        for (raw in wrapped) assertEquals(AccountApp.TELEGRAM, barrierApp(raw), raw)
+        assertEquals(AccountApp.SIGNAL, barrierApp("intent://linkdevice?uuid=x#Intent;scheme=sgnl;end"))
+        assertEquals(
+            AccountApp.WHATSAPP,
+            barrierApp("intent://wa.me/settings/linked_devices#Intent;scheme=https;end"),
+        )
+    }
+
+    @Test
+    fun webRewritesAreBlocked() {
+        val whatsApp = listOf(
+            "https://wa.me/settings/./linked_devices#ref,noise",
+            "https://wa.me/x/../settings/linked_devices#ref,noise",
+            "https://wa.me//settings/linked%5Fdevices#ref,noise",
+            "https://wa.me\\settings\\linked_devices#ref,noise",
+            "https://wa.me/settings/linked_devices/#ref,noise",
+            "https://wa.me/settings/linked_\ndevices#ref,noise",
+        )
+        for (raw in whatsApp) assertEquals(AccountApp.WHATSAPP, barrierApp(raw), raw)
+        val discord = listOf("https://discord.com/./ra/abc", "https://discord.com/%72a/abc", "https://discord.com/%2e/ra/abc")
+        for (raw in discord) assertEquals(AccountApp.DISCORD, barrierApp(raw), raw)
+    }
+
+    @Test
+    fun lookalikeAccountLinksAreNotBlocked() {
+        assertIs<QrContent.OtherApp>(Classifier.classify("tg://resolve?domain=canal"))
+        assertIs<QrContent.Link>(Classifier.classify("https://discord.com/ra"))
+        assertIs<QrContent.Link>(Classifier.classify("https://discord.com@exemplo.com/ra/abc"))
+        assertIs<QrContent.OtherApp>(Classifier.classify("intent://x#Intent;scheme=intent;end"))
+    }
+
+    // --- Known types ---
+
+    @Test
+    fun httpsIsLink() {
+        assertEquals(QrContent.Link("https://exemplo.com"), Classifier.classify("https://exemplo.com"))
+    }
+
+    @Test
+    fun linkWithSpaceIsStillLink() {
+        assertIs<QrContent.Link>(Classifier.classify("https://exa mple.com/"))
+    }
+
+    @Test
+    fun ordinaryDiscordLinkIsLink() {
+        assertIs<QrContent.Link>(Classifier.classify("https://discord.com/invite/abc"))
+    }
+
+    @Test
+    fun wifi() {
+        val wifi = assertIs<QrContent.Wifi>(Classifier.classify("WIFI:T:WPA;S:Casa;P:senha;;"))
+        assertEquals("Casa", wifi.ssid)
+        assertEquals("senha", wifi.password)
+        assertEquals("WPA", wifi.security)
+    }
+
+    @Test
+    fun wifiWithEscapedSemicolon() {
+        val wifi = assertIs<QrContent.Wifi>(Classifier.classify("WIFI:S:Casa\\;2;T:WPA;P:a\\;b;;"))
+        assertEquals("Casa;2", wifi.ssid)
+        assertEquals("a;b", wifi.password)
+    }
+
+    @Test
+    fun phone() {
+        assertEquals(QrContent.Phone("+5511999999999"), Classifier.classify("tel:+5511999999999"))
+    }
+
+    @Test
+    fun sms() {
+        assertEquals(QrContent.Sms("+5511999999999", "oi"), Classifier.classify("smsto:+5511999999999:oi"))
+        assertEquals(QrContent.Sms("+5511999999999", "oi"), Classifier.classify("sms:+5511999999999?body=oi"))
+    }
+
+    @Test
+    fun crypto() {
+        val crypto = assertIs<QrContent.Crypto>(
+            Classifier.classify("bitcoin:bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq?amount=0.01"),
+        )
+        assertEquals(Coin.BITCOIN, crypto.coin)
+        assertEquals("bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq", crypto.address)
+    }
+
+    @Test
+    fun contact() {
+        val vcard = "BEGIN:VCARD\nVERSION:3.0\nFN:Maria Silva\nTEL:+5511988887777\nEND:VCARD"
+        assertEquals(QrContent.Contact("Maria Silva", "+5511988887777", null), Classifier.classify(vcard))
+        assertEquals(
+            QrContent.Contact("Silva,Maria", "+5511988887777", "m@ex.com"),
+            Classifier.classify("MECARD:N:Silva,Maria;TEL:+5511988887777;EMAIL:m@ex.com;;"),
+        )
+    }
+
+    @Test
+    fun pix() {
+        assertIs<QrContent.Pix>(Classifier.classify(PixSample.STATIC))
+        assertIs<QrContent.Pix>(Classifier.classify(PixSample.STATIC.replace("br.gov.bcb.pix", "BR.GOV.BCB.PIX")))
+    }
+
+    @Test
+    fun labelWithColonIsPlainText() {
+        assertIs<QrContent.PlainText>(Classifier.classify("Senha: 1234"))
+        assertIs<QrContent.PlainText>(Classifier.classify("Obs: sala 3"))
+    }
+
+    @Test
+    fun unknownSchemesOpenAnotherApp() {
+        assertIs<QrContent.OtherApp>(Classifier.classify("intent://abrir#Intent;scheme=x;end"))
+        assertEquals(QrContent.OtherApp("meuapp", "meuapp://qualquer"), Classifier.classify("meuapp://qualquer"))
+    }
+
+    @Test
+    fun plainText() {
+        assertEquals(QrContent.PlainText("apenas um texto"), Classifier.classify("  apenas um texto \n"))
+        assertEquals(QrContent.PlainText(""), Classifier.classify(""))
+    }
+}

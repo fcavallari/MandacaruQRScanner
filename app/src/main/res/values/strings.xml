@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Mandacaru QR</string>
+
+    <!-- Tela inicial -->
+    <string name="home_title">Leitor de QR que avisa antes de abrir</string>
+    <string name="home_body">O app mostra o que o código faz antes de qualquer coisa acontecer. Nada é aberto sem você escolher.</string>
+    <string name="home_scan">Ler QR</string>
+    <string name="home_history">Histórico</string>
+
+    <!-- Leitor -->
+    <string name="scanner_failed">Não foi possível abrir o leitor. Verifique se o Google Play services está atualizado e tente de novo.</string>
+    <string name="scanner_not_ready">O leitor ainda está sendo instalado pelo Google Play services. Conecte-se à internet por alguns instantes e tente de novo.</string>
+    <string name="scanner_empty">Não foi possível ler o conteúdo deste código.</string>
+
+    <!-- Barreira de login e vinculação -->
+    <string name="barrier_title">Não continue: este código dá acesso à sua conta do %1$s</string>
+    <string name="barrier_body">Ele permite que um computador que você não vê entre na sua conta do %1$s e continue nela, lendo e enviando mensagens. Golpistas pedem para ler códigos assim dizendo que é para confirmar a conta ou receber um prêmio.</string>
+    <string name="barrier_where_telegram">Se foi você que quis conectar um computador, faça isso dentro do próprio Telegram, no menu de aparelhos conectados das configurações. O Telegram nunca pede que esse código seja lido por outro app.</string>
+    <string name="barrier_where_signal">Se foi você que quis conectar um computador, faça isso dentro do próprio Signal, no menu de aparelhos vinculados das configurações. O Signal nunca pede que esse código seja lido por outro app.</string>
+    <string name="barrier_where_whatsapp">Se foi você que quis conectar um computador, faça isso dentro do próprio WhatsApp, em Mais opções e depois Dispositivos conectados. O WhatsApp nunca pede que esse código seja lido por outro app.</string>
+    <string name="barrier_where_discord">Se foi você que quis entrar pelo computador, faça isso dentro do próprio Discord, no menu de aparelhos conectados das configurações. O Discord nunca pede que esse código seja lido por outro app.</string>
+    <string name="barrier_blocked_note">Por segurança, este app não abre nem copia esse tipo de código.</string>
+    <string name="app_telegram">Telegram</string>
+    <string name="app_signal">Signal</string>
+    <string name="app_whatsapp">WhatsApp</string>
+    <string name="app_discord">Discord</string>
+
+    <!-- Link -->
+    <string name="link_title">Este código abre um site</string>
+    <string name="link_nothing_suspicious">Nada suspeito nas checagens rápidas.</string>
+    <string name="link_checks_limit">As checagens rápidas não garantem que o site seja confiável. Confira o endereço antes de digitar senhas ou dados pessoais.</string>
+    <string name="link_findings_title">Atenção a este link:</string>
+    <string name="finding_shortener">O link passa por um serviço que esconde o endereço final, então não dá para ver para onde ele leva.</string>
+    <string name="finding_punycode">O endereço usa letras de outros alfabetos, que podem imitar o nome de um site conhecido.</string>
+    <string name="finding_ip_host">O link leva a um endereço numérico em vez do nome de um site, algo raro em sites conhecidos.</string>
+    <string name="finding_apk">O link baixa um instalador de app. Instale apps só pela loja oficial do celular.</string>
+    <string name="finding_unverified_address">Não deu para ler o endereço deste link, então as checagens não puderam ser feitas.</string>
+
+    <!-- Outros tipos -->
+    <string name="wifi_with_password">Este código vai mostrar a rede Wi-Fi %1$s e a senha para você copiar.</string>
+    <string name="wifi_without_password">Este código vai mostrar a rede Wi-Fi %1$s, que não tem senha.</string>
+    <string name="wifi_how_to">Para conectar, copie a senha, abra as configurações de Wi-Fi e escolha a rede.</string>
+    <string name="phone_title">Este código vai abrir o discador com o número %1$s. A ligação só acontece se você tocar em ligar.</string>
+    <string name="sms_title">Este código vai preparar um SMS para %1$s. A mensagem só é enviada se você tocar em enviar.</string>
+    <string name="sms_message">Texto da mensagem: %1$s</string>
+    <string name="crypto_title">Este código é um endereço para receber %1$s.</string>
+    <string name="crypto_warning">Uma transferência de criptomoeda não pode ser desfeita. Confira com quem você está falando antes de enviar qualquer valor.</string>
+    <string name="coin_bitcoin">bitcoin</string>
+    <string name="coin_ethereum">ethereum</string>
+    <string name="coin_litecoin">litecoin</string>
+    <string name="contact_title">Este código é um contato: %1$s.</string>
+    <string name="contact_unnamed">sem nome</string>
+    <string name="contact_how_to">Adicionar contato abre a tela de novo contato para você revisar antes de salvar.</string>
+    <string name="pix_title">Pagamento Pix: confira o recebedor no app do banco antes de pagar.</string>
+    <string name="other_app_title">Este código vai abrir outro app e pedir uma ação que este leitor não conhece.</string>
+    <string name="other_app_body">Se você não sabe de onde veio este código, feche.</string>
+    <string name="plain_text_title">Este código contém só um texto.</string>
+
+    <!-- Ações -->
+    <string name="action_close">Fechar</string>
+    <string name="action_open_link">Abrir no navegador</string>
+    <string name="action_open_anyway">Abrir mesmo assim</string>
+    <string name="action_copy">Copiar</string>
+    <string name="action_open_wifi_settings">Abrir configurações de Wi-Fi</string>
+    <string name="action_copy_wifi_password">Copiar senha</string>
+    <string name="action_open_dialer">Abrir discador</string>
+    <string name="action_open_sms">Abrir mensagens</string>
+    <string name="action_add_contact">Adicionar contato</string>
+    <string name="copied">Copiado</string>
+    <string name="no_app_for_action">Nenhum app no celular consegue abrir este código.</string>
+
+    <!-- Tipos, para o histórico -->
+    <string name="kind_account_link">QR de login ou vinculação bloqueado</string>
+    <string name="kind_link">Link</string>
+    <string name="kind_wifi">Wi-Fi</string>
+    <string name="kind_phone">Ligação</string>
+    <string name="kind_sms">SMS</string>
+    <string name="kind_crypto">Criptomoeda</string>
+    <string name="kind_contact">Contato</string>
+    <string name="kind_pix">Pix</string>
+    <string name="kind_other_app">Abre outro app</string>
+    <string name="kind_plain_text">Texto</string>
+
+    <!-- Histórico -->
+    <string name="history_title">Histórico</string>
+    <string name="history_empty">Nenhuma leitura ainda</string>
+    <string name="history_clear">Apagar histórico</string>
+    <string name="history_clear_confirm_title">Apagar todo o histórico?</string>
+    <string name="history_clear_confirm_body">As leituras guardadas neste celular serão apagadas, e isso não pode ser desfeito.</string>
+    <string name="history_clear_confirm_yes">Apagar</string>
+    <string name="history_clear_confirm_no">Cancelar</string>
+    <string name="history_with_warning">Com aviso</string>
+    <string name="back">Voltar</string>
+</resources>
