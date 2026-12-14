@@ -43,8 +43,10 @@ sealed interface QrContent {
         override val kind get() = ContentKind.CONTACT
     }
 
+    /** [payload] is what "Pix copia e cola" copies; [code] is what it says, or null when it cannot be read. */
     data class Pix(val payload: String) : QrContent {
         override val kind get() = ContentKind.PIX
+        val code: PixCode? by lazy { PixCode.parse(payload) }
     }
 
     data class OtherApp(val scheme: String, val uri: String) : QrContent {

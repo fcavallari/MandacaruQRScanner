@@ -64,7 +64,10 @@ data class HistoryEntry(
             is QrContent.Sms -> content.number
             is QrContent.Crypto -> content.address
             is QrContent.Contact -> content.name ?: content.phone ?: content.email
-            is QrContent.Pix -> content.payload
+            is QrContent.Pix -> content.code
+                ?.let { listOfNotNull(it.receiverName, it.amountBrl ?: it.amount).joinToString(" · ") }
+                ?.ifEmpty { null }
+                ?: content.payload
             is QrContent.OtherApp -> content.uri
             is QrContent.PlainText -> content.text
         }
