@@ -7,6 +7,8 @@ import com.mandacaru.qrscanner.core.Action
 import com.mandacaru.qrscanner.core.Coin
 import com.mandacaru.qrscanner.core.ContentKind
 import com.mandacaru.qrscanner.core.LinkFinding
+import com.mandacaru.qrscanner.core.mandacaru.Refusal
+import com.mandacaru.qrscanner.core.mandacaru.RemoteVerdict
 
 object ResultText {
 
@@ -55,6 +57,40 @@ object ResultText {
         Coin.ETHEREUM -> R.string.coin_ethereum
         Coin.LITECOIN -> R.string.coin_litecoin
     }
+
+    /** Never green and never "seguro": "safe" only means Mandacaru found nothing. */
+    @StringRes
+    fun verdict(verdict: RemoteVerdict): Int = when (verdict) {
+        RemoteVerdict.MALICIOUS -> R.string.remote_verdict_malicious
+        RemoteVerdict.SUSPICIOUS -> R.string.remote_verdict_suspicious
+        RemoteVerdict.SAFE -> R.string.remote_verdict_safe
+        RemoteVerdict.UNKNOWN -> R.string.remote_verdict_unknown
+    }
+
+    @StringRes
+    fun historyVerdict(verdict: RemoteVerdict): Int = when (verdict) {
+        RemoteVerdict.MALICIOUS -> R.string.history_verdict_malicious
+        RemoteVerdict.SUSPICIOUS -> R.string.history_verdict_suspicious
+        RemoteVerdict.SAFE -> R.string.history_verdict_safe
+        RemoteVerdict.UNKNOWN -> R.string.history_verdict_unknown
+    }
+
+    /** A rate limit with a known wait takes the minutes as its argument; see [rateLimitMinutes]. */
+    @StringRes
+    fun refusal(refusal: Refusal): Int = when (refusal) {
+        Refusal.NotInvited -> R.string.refusal_not_invited
+        Refusal.SignInAgain -> R.string.refusal_sign_in_again
+        is Refusal.RateLimited ->
+            if (refusal.retryAfterSeconds != null) R.string.refusal_rate_limited else R.string.refusal_rate_limited_later
+        Refusal.HostNotAllowed -> R.string.refusal_host_not_allowed
+        Refusal.NotAWebLink -> R.string.refusal_not_a_web_link
+        is Refusal.Unavailable -> R.string.refusal_unavailable
+        Refusal.NoInternet -> R.string.refusal_no_internet
+        Refusal.Unknown -> R.string.refusal_unknown
+    }
+
+    /** Whole minutes, rounded up, so the person never tries again too early. */
+    fun rateLimitMinutes(seconds: Int): Int = ((seconds + 59) / 60).coerceAtLeast(1)
 
     /** With a warning on screen, any action that opens something says "Abrir mesmo assim". */
     @StringRes
