@@ -32,11 +32,13 @@ O CI roda os três comandos e guarda o APK de debug como artefato.
 
 ## Releases
 
-Enviar uma tag anotada `v*` publica uma release no GitHub com o APK. A mensagem da tag vira a nota da release:
+Enviar uma tag anotada `v*` publica uma release no GitHub com o APK assinado. A mensagem da tag vira a nota da release, e a tag precisa bater com o `versionName` em `app/build.gradle.kts`:
 
 ```bash
-git tag -a v0.1.0 -m "Notas da versão"
-git push origin v0.1.0
+git tag -a v0.2.0 -m "Notas da versão"
+git push origin v0.2.0
 ```
 
-Ainda não há chave de assinatura de release, então o APK publicado é o build de debug e a release sai marcada como pré-lançamento.
+O workflow assina o APK com a chave de release guardada nos secrets do repositório (`RELEASE_KEYSTORE_BASE64`, `RELEASE_KEYSTORE_PASSWORD` e `RELEASE_KEY_ALIAS`). Sem esses secrets, ele falha em vez de publicar um APK sem assinatura. A chave nunca entra no repositório. Guarde uma cópia do keystore e da senha fora do GitHub: sem eles, não dá para publicar atualizações que instalem por cima das versões anteriores.
+
+A v0.1.0 saiu com o APK de debug. Quem a instalou precisa desinstalá-la antes de instalar a v0.2.0.

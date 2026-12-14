@@ -2,6 +2,8 @@
 build/
 .kotlin/
 local.properties
+*.jks
+*.keystore
 .idea/
 *.iml
 .DS_Store
