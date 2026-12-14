@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fim de tarde na caatinga: céu de barro, sol e duas faixas de areia. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFC8663A"
+        android:pathData="M0,0 H108 V108 H0 Z" />
+    <path
+        android:fillColor="#FFF2B95B"
+        android:pathData="M29,52 A25,25 0 1 1 79,52 A25,25 0 1 1 29,52 Z" />
+    <path
+        android:fillColor="#FFE9D3A6"
+        android:pathData="M0,79 Q30,74 54,77 T108,76 V108 H0 Z" />
+    <path
+        android:fillColor="#FFDDBF89"
+        android:pathData="M0,88 Q36,84 60,87 T108,86 V108 H0 Z" />
+</vector>

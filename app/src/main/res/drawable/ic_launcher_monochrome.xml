@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Silhueta do mandacaru para os ícones temáticos do Android 13 em diante. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M47,84 V37 A7,7 0 0 1 61,37 V84 Z M47,66 H40 A7,7 0 0 1 33,59 V47 A5,5 0 0 1 43,47 V56 H47 Z M61,58 H68 A7,7 0 0 0 75,51 V39 A5,5 0 0 0 65,39 V48 H61 Z" />
+</vector>
