@@ -71,6 +71,38 @@ class LinkChecksTest {
     }
 
     @Test
+    fun hostIsTheOneAfterTheLastAt() {
+        assertEquals(setOf(SHORTENER), check("https://exemplo.com@bit.ly/x"))
+        assertEquals(emptySet(), check("https://bit.ly@exemplo.com/"))
+    }
+
+    // A browser treats a backslash as a slash, so the host ends before it.
+    @Test
+    fun backslashDoesNotHideTheRealHost() {
+        assertEquals(setOf(SHORTENER), check("https://bit.ly\\@exemplo.com/x"))
+        assertEquals(setOf(IP_HOST), check("https://203.0.113.5\\@exemplo.com/"))
+        assertEquals(setOf(PUNYCODE), check("https://xn--pple-43d.com\\@exemplo.com/"))
+    }
+
+    // A browser reads a host ending in a number as an IPv4 address.
+    @Test
+    fun obfuscatedIpHosts() {
+        for (url in listOf("http://3221225985/", "http://192.1/", "http://0xC0.0.2.1/", "http://192.0.2.1./")) {
+            assertEquals(setOf(IP_HOST), check(url), url)
+        }
+    }
+
+    @Test
+    fun trailingDotHostIsStillChecked() {
+        assertEquals(setOf(SHORTENER), check("https://bit.ly./x"))
+    }
+
+    @Test
+    fun encodedApkIsApk() {
+        assertEquals(setOf(APK), check("https://exemplo.com/app%2Eapk"))
+    }
+
+    @Test
     fun severalFindingsAtOnce() {
         assertEquals(setOf(SHORTENER, APK), check("https://bit.ly/app.apk"))
     }

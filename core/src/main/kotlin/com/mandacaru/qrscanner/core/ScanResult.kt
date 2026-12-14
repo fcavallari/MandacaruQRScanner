@@ -1,6 +1,5 @@
 package com.mandacaru.qrscanner.core
 
-/** What the person can do with a scanned code. */
 enum class Action {
     CLOSE, OPEN_LINK, COPY, OPEN_OTHER_APP, OPEN_WIFI_SETTINGS, COPY_WIFI_PASSWORD, OPEN_DIALER, OPEN_SMS, ADD_CONTACT,
 }
@@ -15,7 +14,6 @@ data class ScanResult(
     val primary: Action,
     val secondary: List<Action>,
 ) {
-    /** The code is a login/link barrier, would open an unknown app, or is a link with a warning sign. */
     val hasWarning: Boolean
         get() = content is QrContent.AccountLink || content is QrContent.OtherApp || findings.isNotEmpty()
 

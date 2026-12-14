@@ -67,6 +67,57 @@ class ClassifierTest {
         assertEquals(AccountApp.DISCORD, barrierApp("https://discord.com/ra/abc"))
     }
 
+    @Test
+    fun everyDiscordHostIsBlocked() {
+        for (host in listOf("ptb.discord.com", "canary.discord.com", "discordapp.com", "www.discord.com")) {
+            assertEquals(AccountApp.DISCORD, barrierApp("http://$host/ra/abc"), host)
+        }
+    }
+
+    // --- Rewrites built to slip past the barrier. Android's Intent.parseUri reads the
+    // "#Intent;" part from the last '#', percent-decodes values, lets a later scheme= win,
+    // and without scheme= uses the text after "intent:" as the address. ---
+
+    @Test
+    fun intentWrapperRewritesAreBlocked() {
+        val wrapped = listOf(
+            "intent:tg://login?token=abc#Intent;end",
+            "intent://login?token=abc#Intent;scheme=t%67;end",
+            "intent://login?token=abc#Intent;scheme=http;scheme=tg;end",
+            "intent://login?token=abc#Intent;scheme=http;end#Intent;scheme=tg;end",
+            "intent:tg://login?token=abc",
+        )
+        for (raw in wrapped) assertEquals(AccountApp.TELEGRAM, barrierApp(raw), raw)
+        assertEquals(AccountApp.SIGNAL, barrierApp("intent://linkdevice?uuid=x#Intent;scheme=sgnl;end"))
+        assertEquals(
+            AccountApp.WHATSAPP,
+            barrierApp("intent://wa.me/settings/linked_devices#Intent;scheme=https;end"),
+        )
+    }
+
+    @Test
+    fun webRewritesAreBlocked() {
+        val whatsApp = listOf(
+            "https://wa.me/settings/./linked_devices#ref,noise",
+            "https://wa.me/x/../settings/linked_devices#ref,noise",
+            "https://wa.me//settings/linked%5Fdevices#ref,noise",
+            "https://wa.me\\settings\\linked_devices#ref,noise",
+            "https://wa.me/settings/linked_devices/#ref,noise",
+            "https://wa.me/settings/linked_\ndevices#ref,noise",
+        )
+        for (raw in whatsApp) assertEquals(AccountApp.WHATSAPP, barrierApp(raw), raw)
+        val discord = listOf("https://discord.com/./ra/abc", "https://discord.com/%72a/abc", "https://discord.com/%2e/ra/abc")
+        for (raw in discord) assertEquals(AccountApp.DISCORD, barrierApp(raw), raw)
+    }
+
+    @Test
+    fun lookalikeAccountLinksAreNotBlocked() {
+        assertIs<QrContent.OtherApp>(Classifier.classify("tg://resolve?domain=canal"))
+        assertIs<QrContent.Link>(Classifier.classify("https://discord.com/ra"))
+        assertIs<QrContent.Link>(Classifier.classify("https://discord.com@exemplo.com/ra/abc"))
+        assertIs<QrContent.OtherApp>(Classifier.classify("intent://x#Intent;scheme=intent;end"))
+    }
+
     // --- Known types ---
 
     @Test

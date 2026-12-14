@@ -1,11 +1,9 @@
 package com.mandacaru.qrscanner.core
 
-/** Apps whose login or device-link QR codes are blocked. */
 enum class AccountApp { TELEGRAM, SIGNAL, WHATSAPP, DISCORD }
 
 enum class Coin { BITCOIN, ETHEREUM, LITECOIN }
 
-/** What a QR code contains, as the app understands it. */
 enum class ContentKind {
     ACCOUNT_LINK, LINK, WIFI, PHONE, SMS, CRYPTO, CONTACT, PIX, OTHER_APP, PLAIN_TEXT,
 }
@@ -37,7 +35,7 @@ sealed interface QrContent {
         override val kind get() = ContentKind.SMS
     }
 
-    data class Crypto(val coin: Coin, val address: String, val uri: String) : QrContent {
+    data class Crypto(val coin: Coin, val address: String) : QrContent {
         override val kind get() = ContentKind.CRYPTO
     }
 
@@ -49,7 +47,6 @@ sealed interface QrContent {
         override val kind get() = ContentKind.PIX
     }
 
-    /** Content that would open some other app the reader does not know. */
     data class OtherApp(val scheme: String, val uri: String) : QrContent {
         override val kind get() = ContentKind.OTHER_APP
     }

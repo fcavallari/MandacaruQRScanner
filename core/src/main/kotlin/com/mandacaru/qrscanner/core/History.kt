@@ -1,11 +1,9 @@
 package com.mandacaru.qrscanner.core
 
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import java.io.File
 
-/** One past scan, as shown in the history. */
 @Serializable
 data class HistoryEntry(
     val timestampMillis: Long,
@@ -43,9 +41,8 @@ data class HistoryEntry(
     }
 }
 
-/** History kept in a JSON file in the app's private storage. Nothing leaves the device. */
 class HistoryStore(dir: File) {
-    val file = File(dir, "history.json")
+    internal val file = File(dir, "history.json")
 
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -54,9 +51,8 @@ class HistoryStore(dir: File) {
         if (!file.exists()) return emptyList()
         return try {
             json.decodeFromString<List<HistoryEntry>>(file.readText())
-        } catch (e: SerializationException) {
-            emptyList()
         } catch (e: IllegalArgumentException) {
+            // Also covers SerializationException, which extends it: a corrupt file reads as empty.
             emptyList()
         }
     }

@@ -6,8 +6,8 @@ import com.mandacaru.qrscanner.core.WebAddress
 /**
  * Recognizes QR codes that log in to, or link a new device to, a messaging account.
  * Each format comes from a public source (see the classifier tests).
- * Matching ignores case and whether "//" follows the scheme, and also looks inside
- * Android intent:// wrappers, so trivial rewrites of a code do not slip past.
+ * Matching ignores case and whether "//" follows the scheme, reads web addresses the way a
+ * browser does, and looks inside Android intent: wrappers, so rewrites of a code do not slip past.
  */
 internal object AccountLinkRules {
 
@@ -27,7 +27,7 @@ internal object AccountLinkRules {
 
     private fun matchWeb(text: String): AccountApp? {
         val address = WebAddress.parse(text)
-        val host = address.asciiHost?.removeSuffix(".")?.removePrefix("www.") ?: return null
+        val host = address.asciiHost?.removePrefix("www.") ?: return null
         val path = address.path.lowercase()
         return when {
             host in DISCORD_HOSTS && path.startsWith("/ra/") -> AccountApp.DISCORD
@@ -36,17 +36,24 @@ internal object AccountLinkRules {
         }
     }
 
-    /** intent://login?token=x#Intent;scheme=tg;end is read as tg://login?token=x. */
+    /**
+     * Reads an intent: URI the way Android's Intent.parseUri does: the "#Intent;" part starts at
+     * the last '#', its values are percent-decoded, and without scheme= the text after "intent:"
+     * is the address itself. Every scheme= the wrapper names is checked, not only the one Android
+     * would pick, so a wrapper built to confuse the reader is blocked rather than let through.
+     */
     private fun matchIntent(text: String): AccountApp? {
-        val body = text.substringAfter(':').substringBefore("#Intent")
-        val scheme = text.substringAfter("#Intent", missingDelimiterValue = "")
-            .split(';')
-            .firstOrNull { it.startsWith("scheme=", ignoreCase = true) }
-            ?.substringAfter('=')
-            ?.lowercase()
-            ?: return null
-        if (scheme == "intent") return null
-        return matchUri(scheme, "$scheme:$body")
+        val hash = text.lastIndexOf('#')
+        val hasIntentPart = hash >= 0 && text.startsWith("#Intent;", startIndex = hash, ignoreCase = true)
+        val data = (if (hasIntentPart) text.substring(0, hash) else text).substringAfter(':')
+        if (hasIntentPart) {
+            text.substring(hash + "#Intent;".length).split(';')
+                .filter { it.startsWith("scheme=", ignoreCase = true) }
+                .map { WebAddress.percentDecode(it.substringAfter('=')).lowercase() }
+                .filter { it.isNotEmpty() && it != "intent" }
+                .forEach { scheme -> matchUri(scheme, "$scheme:$data")?.let { return it } }
+        }
+        return match(data)
     }
 
     /** The first path segment after "scheme:", ignoring any leading slashes. */

@@ -13,9 +13,10 @@ import android.provider.ContactsContract
 import android.provider.Settings
 import android.widget.Toast
 import com.mandacaru.qrscanner.core.Action
+import com.mandacaru.qrscanner.core.Classifier
 import com.mandacaru.qrscanner.core.QrContent
+import java.net.URISyntaxException
 
-/** Carries out an action through standard system screens; the app itself asks for no permissions. */
 object Actions {
 
     fun perform(context: Context, action: Action, content: QrContent) {
@@ -72,12 +73,16 @@ object Actions {
         val intent = if (uri.startsWith("intent:", ignoreCase = true)) {
             try {
                 Intent.parseUri(uri, Intent.URI_INTENT_SCHEME)
-            } catch (e: java.net.URISyntaxException) {
+            } catch (e: URISyntaxException) {
                 return null
             }
         } else {
             Intent(Intent.ACTION_VIEW, Uri.parse(uri))
         }
+        // Second line of defense: never launch an address the barrier would have blocked,
+        // even if the wrapper was built so the classifier read it differently.
+        val target = intent.dataString
+        if (target != null && Classifier.classify(target) is QrContent.AccountLink) return null
         return intent.apply {
             component = null
             selector = null

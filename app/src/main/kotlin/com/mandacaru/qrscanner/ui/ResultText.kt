@@ -8,7 +8,6 @@ import com.mandacaru.qrscanner.core.Coin
 import com.mandacaru.qrscanner.core.ContentKind
 import com.mandacaru.qrscanner.core.LinkFinding
 
-/** Maps the core's structured result to the Portuguese texts in strings.xml. */
 object ResultText {
 
     @StringRes
@@ -42,7 +41,6 @@ object ResultText {
         AccountApp.DISCORD -> R.string.app_discord
     }
 
-    /** Where linking a device legitimately happens, inside each app. */
     @StringRes
     fun barrierWhere(app: AccountApp): Int = when (app) {
         AccountApp.TELEGRAM -> R.string.barrier_where_telegram

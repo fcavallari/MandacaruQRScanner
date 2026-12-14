@@ -1,6 +1,7 @@
 package com.mandacaru.qrscanner
 
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -24,6 +25,7 @@ import com.mandacaru.qrscanner.ui.HistoryScreen
 import com.mandacaru.qrscanner.ui.HomeScreen
 import com.mandacaru.qrscanner.ui.MandacaruTheme
 import com.mandacaru.qrscanner.ui.ResultScreen
+import java.io.IOException
 import java.util.concurrent.Executors
 
 private sealed interface Screen {
@@ -37,7 +39,6 @@ class MainActivity : ComponentActivity() {
     private var screen: Screen by mutableStateOf(Screen.Home())
     private var historyEntries by mutableStateOf(emptyList<HistoryEntry>())
 
-    private val io = Executors.newSingleThreadExecutor()
     private lateinit var history: HistoryStore
     private lateinit var scanner: GmsBarcodeScanner
 
@@ -48,11 +49,11 @@ class MainActivity : ComponentActivity() {
             this,
             GmsBarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE).build(),
         )
-        requestScannerModule()
+        if (savedInstanceState == null) requestScannerModule()
 
         setContent {
             MandacaruTheme {
-                BackHandler(enabled = screen !is Screen.Home) { screen = Screen.Home() }
+                BackHandler(enabled = screen !is Screen.Home) { goHome() }
                 when (val current = screen) {
                     is Screen.Home -> HomeScreen(
                         message = current.message,
@@ -62,14 +63,14 @@ class MainActivity : ComponentActivity() {
                     is Screen.Result -> {
                         val content = current.result.content
                         if (content is QrContent.AccountLink) {
-                            BarrierScreen(content.app, onClose = { screen = Screen.Home() })
+                            BarrierScreen(content.app, onClose = ::goHome)
                         } else {
                             ResultScreen(current.result, onAction = { onAction(it, current.result) })
                         }
                     }
                     Screen.History -> HistoryScreen(
                         entries = historyEntries,
-                        onBack = { screen = Screen.Home() },
+                        onBack = ::goHome,
                         onClear = ::clearHistory,
                     )
                 }
@@ -77,9 +78,8 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    override fun onDestroy() {
-        io.shutdown()
-        super.onDestroy()
+    private fun goHome() {
+        screen = Screen.Home()
     }
 
     /**
@@ -105,8 +105,7 @@ class MainActivity : ComponentActivity() {
                     showResult(ScanResult.of(raw))
                 }
             }
-            // Cancelling just returns to the start screen, with no error message.
-            .addOnCanceledListener { screen = Screen.Home() }
+            .addOnCanceledListener { goHome() }
             .addOnFailureListener { error ->
                 val notReady = error is MlKitException && error.errorCode == MlKitException.UNAVAILABLE
                 screen = Screen.Home(getString(if (notReady) R.string.scanner_not_ready else R.string.scanner_failed))
@@ -116,12 +115,12 @@ class MainActivity : ComponentActivity() {
     private fun showResult(result: ScanResult) {
         screen = Screen.Result(result)
         val entry = HistoryEntry.from(result, System.currentTimeMillis())
-        io.execute { history.add(entry) }
+        inBackground { history.add(entry) }
     }
 
     private fun onAction(action: Action, result: ScanResult) {
         if (action == Action.CLOSE) {
-            screen = Screen.Home()
+            goHome()
         } else {
             Actions.perform(this, action, result.content)
         }
@@ -129,7 +128,7 @@ class MainActivity : ComponentActivity() {
 
     private fun openHistory() {
         screen = Screen.History
-        io.execute {
+        inBackground {
             val entries = history.load()
             runOnUiThread { historyEntries = entries }
         }
@@ -137,6 +136,26 @@ class MainActivity : ComponentActivity() {
 
     private fun clearHistory() {
         historyEntries = emptyList()
-        io.execute { history.clear() }
+        inBackground { history.clear() }
+    }
+
+    /** History is a convenience: full or unwritable storage must not crash the app. */
+    private fun inBackground(work: () -> Unit) {
+        io.execute {
+            try {
+                work()
+            } catch (e: IOException) {
+                Log.w(TAG, "History file could not be read or written", e)
+            }
+        }
+    }
+
+    private companion object {
+        /**
+         * One background thread for history files, shared by every instance of the screen.
+         * A scan result can arrive after the screen was recreated, so this is never shut down.
+         */
+        val io = Executors.newSingleThreadExecutor()
+        const val TAG = "MandacaruQR"
     }
 }

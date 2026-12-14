@@ -4,7 +4,6 @@ import com.mandacaru.qrscanner.core.Coin
 import com.mandacaru.qrscanner.core.QrContent
 import com.mandacaru.qrscanner.core.WebAddress
 
-/** Recognizes the content types the reader knows how to explain. */
 internal object KnownTypeRules {
 
     fun match(text: String): QrContent? = when {
@@ -27,7 +26,7 @@ internal object KnownTypeRules {
     private fun crypto(text: String): QrContent? {
         val coin = COINS[text.substringBefore(':', missingDelimiterValue = "").lowercase()] ?: return null
         val address = text.substringAfter(':').trimStart('/').substringBefore('?')
-        return QrContent.Crypto(coin, address, text)
+        return QrContent.Crypto(coin, address)
     }
 
     private fun wifi(text: String): QrContent {

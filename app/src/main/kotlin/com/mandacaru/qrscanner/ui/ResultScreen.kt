@@ -23,7 +23,6 @@ import com.mandacaru.qrscanner.core.Action
 import com.mandacaru.qrscanner.core.QrContent
 import com.mandacaru.qrscanner.core.ScanResult
 
-/** Result for every kind of code except login and device-link codes, which use BarrierScreen. */
 @Composable
 fun ResultScreen(result: ScanResult, onAction: (Action) -> Unit) {
     val content = result.content
