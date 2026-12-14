@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.google.android.gms.common.moduleinstall.ModuleInstall
 import com.google.android.gms.common.moduleinstall.ModuleInstallRequest
@@ -16,9 +17,12 @@ import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import com.mandacaru.qrscanner.core.Action
 import com.mandacaru.qrscanner.core.QrContent
 import com.mandacaru.qrscanner.core.ScanResult
+import com.mandacaru.qrscanner.core.mandacaru.CheckState
+import com.mandacaru.qrscanner.ui.AccountScreen
 import com.mandacaru.qrscanner.ui.BarrierScreen
 import com.mandacaru.qrscanner.ui.HistoryScreen
 import com.mandacaru.qrscanner.ui.HomeScreen
+import com.mandacaru.qrscanner.ui.MandacaruSection
 import com.mandacaru.qrscanner.ui.MandacaruTheme
 import com.mandacaru.qrscanner.ui.ResultScreen
 
@@ -35,31 +39,85 @@ class MainActivity : ComponentActivity() {
         )
         if (savedInstanceState == null) requestScannerModule()
 
+        // Sign-in sheets need the activity on screen.
+        state.attach(this)
+
         setContent {
             MandacaruTheme {
-                BackHandler(enabled = state.screen !is Screen.Home) { state.goHome() }
+                BackHandler(enabled = state.screen !is Screen.Home) { state.back() }
                 when (val current = state.screen) {
                     is Screen.Home -> HomeScreen(
                         message = current.message?.let { stringResource(it) },
                         onScan = ::scan,
                         onHistory = state::openHistory,
+                        onAccount = if (state.mandacaruEnabled) state::openAccount else null,
                     )
                     is Screen.Result -> {
                         val content = current.result.content
                         if (content is QrContent.AccountLink) {
                             BarrierScreen(content.app, onClose = { state.goHome() })
                         } else {
-                            ResultScreen(current.result, onAction = { onAction(it, current.result) })
+                            LinkOrOtherResult(current, content)
                         }
                     }
+                    is Screen.SavedCheck -> ResultScreen(
+                        current.result,
+                        onAction = { onAction(it, current.result) },
+                        remote = current.remote,
+                        readOnly = true,
+                    )
                     Screen.History -> HistoryScreen(
                         entries = state.historyEntries,
+                        checks = state.checks,
+                        signedIn = state.accountEmail != null,
                         onBack = { state.goHome() },
                         onClear = state::clearHistory,
+                        onOpenCheck = state::openSavedCheck,
+                    )
+                    Screen.Account -> AccountScreen(
+                        email = state.accountEmail,
+                        deleting = state.deletingAccount,
+                        deleted = state.accountDeleted,
+                        notice = state.mandacaruNotice,
+                        onBack = { state.goHome() },
+                        onSignIn = state::signIn,
+                        onSignOut = state::signOut,
+                        onDelete = state::deleteAccount,
                     )
                 }
             }
         }
+    }
+
+    /**
+     * The checks left pending are followed again whenever the app comes back to the screen,
+     * renewing the sign-in without asking when Google allows it.
+     */
+    override fun onStart() {
+        super.onStart()
+        state.onAppOpen()
+    }
+
+    override fun onDestroy() {
+        state.detach(this)
+        super.onDestroy()
+    }
+
+    /** Any result but a login code. Only a web link gets the Mandacaru check, and only when it is set up. */
+    @Composable
+    private fun LinkOrOtherResult(current: Screen.Result, content: QrContent) {
+        val entryId = current.entryId
+        val check = entryId?.let { state.checks[it] }
+        val remote = (check as? CheckState.Done)?.result
+        // Mandacaru's verdict counts as one more signal when choosing the main action.
+        val result = remote?.let { current.result.withRemote(it.verdict) } ?: current.result
+        val section: (@Composable () -> Unit)? =
+            if (state.mandacaruEnabled && entryId != null && content is QrContent.Link) {
+                { MandacaruSection(check, state.accountEmail, state.mandacaruNotice, onCheck = state::checkLink) }
+            } else {
+                null
+            }
+        ResultScreen(result, onAction = { onAction(it, result) }, remote = remote, mandacaru = section)
     }
 
     /**

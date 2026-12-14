@@ -1,7 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- No permissions: the Google code scanner reads the camera on the app's behalf. -->
+    <!-- No camera permission: the Google code scanner reads the camera on the app's behalf.
+         The network is only for the Mandacaru check, which sends a link only when the person taps
+         to check it; reading the network state lets the app say there is no internet instead of trying. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
     <application
         android:allowBackup="false"
         android:label="@string/app_name"

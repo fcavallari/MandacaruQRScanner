@@ -20,8 +20,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.mandacaru.qrscanner.R
 
+/** [onAccount] is null when the build has no Mandacaru check, and then the entry is hidden. */
 @Composable
-fun HomeScreen(message: String?, onScan: () -> Unit, onHistory: () -> Unit) {
+fun HomeScreen(message: String?, onScan: () -> Unit, onHistory: () -> Unit, onAccount: (() -> Unit)? = null) {
     Scaffold { padding ->
         Column(
             modifier = Modifier.fillMaxSize().padding(padding).padding(24.dp),
@@ -41,6 +42,11 @@ fun HomeScreen(message: String?, onScan: () -> Unit, onHistory: () -> Unit) {
             }
             OutlinedButton(onClick = onHistory, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                 Text(stringResource(R.string.home_history))
+            }
+            if (onAccount != null) {
+                OutlinedButton(onClick = onAccount, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.home_account))
+                }
             }
         }
     }

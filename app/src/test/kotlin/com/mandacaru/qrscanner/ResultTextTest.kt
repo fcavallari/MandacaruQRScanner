@@ -5,6 +5,8 @@ import com.mandacaru.qrscanner.core.Action
 import com.mandacaru.qrscanner.core.Coin
 import com.mandacaru.qrscanner.core.ContentKind
 import com.mandacaru.qrscanner.core.LinkFinding
+import com.mandacaru.qrscanner.core.mandacaru.Refusal
+import com.mandacaru.qrscanner.core.mandacaru.RemoteVerdict
 import com.mandacaru.qrscanner.ui.ResultText
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
@@ -78,5 +80,73 @@ class ResultTextTest {
     @Test
     fun historyLabelForBarrierCoversLoginAndLinking() {
         assertEquals("QR de login ou vinculação bloqueado", text(ResultText.kind(ContentKind.ACCOUNT_LINK)))
+    }
+
+    /** One of each kind of refusal, with and without a wait where the kind can carry one. */
+    private val refusals = listOf(
+        Refusal.NotInvited,
+        Refusal.SignInAgain,
+        Refusal.RateLimited(retryAfterSeconds = 900),
+        Refusal.RateLimited(retryAfterSeconds = null),
+        Refusal.HostNotAllowed,
+        Refusal.NotAWebLink,
+        Refusal.Unavailable(retryAfterSeconds = 30),
+        Refusal.Unavailable(),
+        Refusal.NoInternet,
+        Refusal.Unknown,
+    )
+
+    @Test
+    fun everyRemoteVerdictAndRefusalHasText() {
+        RemoteVerdict.entries.forEach {
+            assertTrue(it.name, text(ResultText.verdict(it)).isNotBlank())
+            assertTrue(it.name, text(ResultText.historyVerdict(it)).isNotBlank())
+        }
+        refusals.forEach { assertTrue(it.toString(), text(ResultText.refusal(it)).isNotBlank()) }
+    }
+
+    @Test
+    fun remoteVerdictsReadAsAgreedAndNeverSafe() {
+        assertEquals("Perigoso", text(ResultText.verdict(RemoteVerdict.MALICIOUS)))
+        assertEquals("Suspeito", text(ResultText.verdict(RemoteVerdict.SUSPICIOUS)))
+        assertEquals("Nada encontrado pelo Mandacaru.", text(ResultText.verdict(RemoteVerdict.SAFE)))
+        assertEquals("Não consegui verificar esta página.", text(ResultText.verdict(RemoteVerdict.UNKNOWN)))
+        // The general test above already checks every string for "seguro"; this keeps the new ones named.
+        RemoteVerdict.entries.forEach {
+            assertFalse(it.name, text(ResultText.verdict(it)).contains("seguro", ignoreCase = true))
+            assertFalse(it.name, text(ResultText.historyVerdict(it)).contains("seguro", ignoreCase = true))
+        }
+        refusals.forEach { assertFalse(it.toString(), text(ResultText.refusal(it)).contains("seguro", ignoreCase = true)) }
+    }
+
+    @Test
+    fun notInvitedSaysTheAccountWasNotInvitedYet() {
+        assertTrue(text(ResultText.refusal(Refusal.NotInvited)).contains("ainda não foi convidada"))
+    }
+
+    @Test
+    fun rateLimitSaysHowLongToWaitWhenTheGateSaid() {
+        assertTrue(text(ResultText.refusal(Refusal.RateLimited(retryAfterSeconds = 900))).contains("%1\$d"))
+        assertFalse(text(ResultText.refusal(Refusal.RateLimited(retryAfterSeconds = null))).contains("%"))
+        assertEquals(15, ResultText.rateLimitMinutes(900))
+        assertEquals(2, ResultText.rateLimitMinutes(61))
+        assertEquals(1, ResultText.rateLimitMinutes(0))
+    }
+
+    @Test
+    fun oneTimeLinkWarningNamesTicketsPaymentsAndLogins() {
+        val warning = texts.getValue("mandacaru_one_time_warning")
+        assertTrue(warning.contains("ingresso"))
+        assertTrue(warning.contains("pagamento"))
+        assertTrue(warning.contains("login"))
+    }
+
+    @Test
+    fun deleteAccountConfirmationSaysWhatStaysAndWhatGoes() {
+        val body = texts.getValue("account_delete_confirm_body")
+        assertTrue(body.contains("deixam de aparecer"))
+        assertTrue(body.contains("histórico deste celular continua"))
+        assertTrue(body.contains("lista de convites até o dono"))
+        assertTrue(body.contains("30 dias"))
     }
 }

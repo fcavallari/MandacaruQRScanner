@@ -9,6 +9,7 @@ import com.mandacaru.qrscanner.core.Action.OPEN_LINK
 import com.mandacaru.qrscanner.core.Action.OPEN_OTHER_APP
 import com.mandacaru.qrscanner.core.Action.OPEN_SMS
 import com.mandacaru.qrscanner.core.Action.OPEN_WIFI_SETTINGS
+import com.mandacaru.qrscanner.core.mandacaru.RemoteVerdict
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -82,6 +83,39 @@ class ScanResultTest {
             val result = scan(raw)
             assertEquals(COPY, result.primary, raw)
             assertEquals(listOf(CLOSE), result.secondary, raw)
+        }
+    }
+
+    @Test
+    fun cleanLinkFoundSafeRemotelyKeepsOpenPrimary() {
+        val result = scan("https://exemplo.com").withRemote(RemoteVerdict.SAFE)
+        assertEquals(OPEN_LINK, result.primary)
+        assertEquals(listOf(COPY, CLOSE), result.secondary)
+        assertFalse(result.hasWarning)
+    }
+
+    @Test
+    fun unverifiedRemotelyMakesCopyPrimary() {
+        val result = scan("https://exemplo.com").withRemote(RemoteVerdict.UNKNOWN)
+        assertEquals(COPY, result.primary)
+        assertEquals(listOf(OPEN_LINK, CLOSE), result.secondary)
+        assertTrue(result.hasWarning)
+    }
+
+    @Test
+    fun localFindingStillCountsWhenRemoteFoundNothing() {
+        val result = scan("https://bit.ly/abc").withRemote(RemoteVerdict.SAFE)
+        assertEquals(listOf(LinkFinding.SHORTENER), result.findings)
+        assertEquals(COPY, result.primary)
+        assertEquals(listOf(OPEN_LINK, CLOSE), result.secondary)
+    }
+
+    @Test
+    fun alertVerdictsMakeCopyPrimary() {
+        for (verdict in listOf(RemoteVerdict.SUSPICIOUS, RemoteVerdict.MALICIOUS)) {
+            val result = scan("https://exemplo.com").withRemote(verdict)
+            assertEquals(COPY, result.primary, verdict.name)
+            assertEquals(listOf(OPEN_LINK, CLOSE), result.secondary, verdict.name)
         }
     }
 
