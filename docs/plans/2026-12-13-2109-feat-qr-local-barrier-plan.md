@@ -15,6 +15,11 @@ execution: code
 - **Objetivo:** quem lê um QR com o app sabe o que o código vai fazer antes de fazer, e nunca entrega a conta do WhatsApp, Telegram ou Signal por um QR de login ou vinculação. Tudo funciona sem rede.
 - **Autoridade de produto:** o dono do projeto. Esta fatia é a ideia I4 do documento de ideação, mais o leitor básico que ela precisa. As outras seis ideias não fazem parte deste escopo.
 - **Bloqueios abertos:** nenhum.
+- **Means:** toda a lógica de segurança fica num módulo Kotlin puro, testável sem Android; o app é uma casca fina por cima (KTD1).
+- **Perfil de execução:** um PR. Os testes da lógica rodam localmente com um JDK; o app Android compila e testa no CI do GitHub (KTD10).
+- **Condições de parada:** pare se o CI não conseguir compilar o app. Um formato de barreira sem fonte pública segue a regra de KTD5 (fica de fora e é anotado no PR), não para o trabalho.
+- **Quem termina:** o agente de implementação constrói, revisa e abre o PR; o merge fica com o dono.
+- **Preservação do Product Contract:** sem mudança de escopo. As perguntas "Deferred to Planning" foram respondidas pelas KTDs e saíram de Outstanding Questions. Esclarecimentos sem mudança de escopo: R5 aponta o menu de cada app; R6 inclui `sms:`; os exemplos de R8 descrevem o que as ações fazem de fato; AE7 usa o rótulo de login ou vinculação.
 
 ---
 
@@ -58,13 +63,13 @@ As vítimas são justamente quem não sabe reconhecer um formato estranho, entã
 **Barreira de login e vinculação**
 
 - R4. Quando o QR é de login ou vinculação de conta (login do Telegram, vinculação de aparelho do Signal e do WhatsApp, e outros formatos conhecidos do mesmo tipo), o app mostra uma tela de barreira que não oferece abrir nem copiar o conteúdo.
-- R5. A barreira diz em uma frase o que o código concede (por exemplo, acesso completo e contínuo à conta a partir de outro computador) e onde a vinculação legítima acontece: dentro do próprio app, em Dispositivos conectados.
+- R5. A barreira diz em uma frase o que o código concede (por exemplo, acesso completo e contínuo à conta a partir de outro computador) e onde a vinculação legítima acontece: dentro do próprio app, no menu de aparelhos conectados daquele app.
 
 **Outros tipos de conteúdo**
 
-- R6. O app trata como conhecidos estes tipos: link http(s), Wi-Fi, ligação (`tel:`), SMS pronto (`smsto:`), endereço de cripto, contato, Pix e texto puro.
+- R6. O app trata como conhecidos estes tipos: link http(s), Wi-Fi, ligação (`tel:`), SMS pronto (`smsto:` e `sms:`), endereço de cripto, contato, Pix e texto puro.
 - R7. Qualquer outro conteúdo que abriria outro app (esquema desconhecido, `intent://` e afins) recebe um aviso genérico de que o código vai abrir outro app e pedir uma ação que o leitor não conhece, e "Abrir" não é a ação principal.
-- R8. Cada tipo conhecido que não é link mostra uma frase dizendo o que vai acontecer antes de acontecer (por exemplo, "vai conectar à rede Wi-Fi X", "vai ligar para o número Y", "vai preparar um SMS para Z com o texto W").
+- R8. Cada tipo conhecido que não é link mostra uma frase dizendo o que vai acontecer antes de acontecer (por exemplo, "vai mostrar a rede Wi-Fi X e a senha para você copiar", "vai abrir o discador com o número Y; a ligação só acontece se você tocar em ligar", "vai preparar um SMS para Z com o texto W").
 - R9. Endereço de cripto é apresentado como destino de pagamento, com o alerta de que não há como desfazer uma transferência.
 - R10. Um QR Pix mostra a linha "Pagamento Pix: confira o recebedor no app do banco antes de pagar", sem decodificar os campos.
 
@@ -111,7 +116,7 @@ flowchart TB
 - AE4. **Covers R12.** **Given** um link `https` sem nenhum achado, **when** a pessoa lê, **then** a tela diz "nada suspeito nas checagens rápidas", sem "seguro" e sem verde.
 - AE5. **Covers R10.** **Given** um QR Pix estático, **when** a pessoa lê, **then** aparece a linha neutra de Pix, sem aviso genérico.
 - AE6. **Covers R2.** **Given** o celular em modo avião, **when** a pessoa lê qualquer um dos QR acima, **then** o resultado é o mesmo.
-- AE7. **Covers R16, R17.** **Given** uma leitura de QR de vinculação, **when** a pessoa abre o histórico, **then** vê "QR de vinculação bloqueado" sem o conteúdo, e pode apagar tudo.
+- AE7. **Covers R16, R17.** **Given** uma leitura de QR de vinculação, **when** a pessoa abre o histórico, **then** vê "QR de login ou vinculação bloqueado" sem o conteúdo, e pode apagar tudo.
 
 ### Success Criteria
 
@@ -146,19 +151,263 @@ Este plano cobre o leitor básico e a camada de classificação local (ideia I4)
 - Os formatos de login do Telegram (`tg://login`) e de vinculação do Signal são conhecidos. O conteúdo do QR de vinculação do WhatsApp não é uma URL, e o formato exato ainda precisa ser confirmado.
 - O app será distribuído para o público geral.
 
-### Outstanding Questions
-
-**Deferred to Planning**
-
-- Como reconhecer o QR de vinculação do WhatsApp com segurança, sem falso positivo em texto comum.
-- A lista inicial de encurtadores de QR dinâmico (a pesquisa citou `qrco.de`, `me-qr.com`, `qrs.ly`).
-- O componente de leitura: um leitor que dispensa a permissão de câmera ou uma câmera própria no app.
-- A versão mínima do Android e o canal de distribuição.
-- Se o histórico tem limite de tamanho ou de tempo.
-
 ### Sources / Research
 
 - `docs/ideation/2026-12-13-mandacaru-qr-scanner-ideation.html`: ideia I4 e as outras seis, com a pesquisa de contexto.
 - `docs/ideation/grounding.md`: o resumo de contexto sobre o Mandacaru e o cenário de quishing.
 - Unit 42 (Palo Alto Networks), pesquisa sobre QR codes com deep links de apps e o uso de links de login do Telegram.
 - Mandacaru, `api/main.py` em `~/WORK/MandacaruScanner/pnakotic`: `POST /scan` só aceita http(s) e devolve 422 para outros esquemas, então a camada local é a única que cobre esses QR.
+- Google ML Kit, Code Scanner (`developers.google.com/ml-kit/vision/barcode-scanning/code-scanner`): sem permissão de câmera; o módulo de leitura é baixado pelo Google Play services na instalação via Play Store (com o meta-data `barcode_ui`) ou no primeiro uso.
+
+---
+
+## Planning Contract
+
+### Key Technical Decisions
+
+- KTD1. **Dois módulos Gradle: `:core` em Kotlin/JVM puro e `:app` Android.** Toda decisão de segurança (classificação, checagens de link, ação principal, redação do histórico) vive em `:core` e é testada sem emulador nem SDK Android. `:app` só lê o QR, mostra o resultado e dispara intents. Rejeitado: um módulo único, porque a lógica que protege a pessoa ficaria testável só com Android.
+- KTD2. **Leitura com o Google Code Scanner (`play-services-code-scanner`).** Ele dispensa a permissão de câmera e traz a interface de leitura pronta. O manifesto declara `barcode_ui` para o módulo vir na instalação, e na primeira abertura o app pede o módulo ao Google Play services (`ModuleInstallClient`), para que uma instalação fora da Play Store também fique pronta para uso offline enquanto ainda há rede. Rejeitado: câmera própria com CameraX + ML Kit, porque traz um pedido de permissão e mais código para o mesmo resultado. Custo aceito: exige Google Play services, e uma instalação fora da Play Store baixa o módulo no primeiro uso. Governs R1.
+- KTD3. **Regras de classificação como tabelas de código em `:core`, sem arquivo remoto.** Herda a Key Decision de cautela por padrão. Governs R6, R7. (session-settled: user-directed — chosen over regras baixadas de um servidor: regras remotas exigiriam servidor e rede na v1)
+- KTD4. **Ordem fixa de classificação.** Primeiro login e vinculação; depois os tipos conhecidos de R6; depois qualquer conteúdo com formato de URI vira "abre outro app" (R7); o resto é texto puro. Formato de URI = conteúdo sem espaço em branco que começa com um esquema (`letra` seguida de letras, dígitos, `+`, `.` ou `-`) e `:`, seguido de algum caractere; assim "Senha: 1234" é texto puro. A ordem garante que um QR de vinculação nunca caia num tipo tranquilo. Governs R4, R6, R7.
+- KTD5. **Formatos de login e vinculação reconhecidos na v1:** `tg://login` (qualquer query), `sgnl://linkdevice` e o legado `tsdevice:`, o QR multi-dispositivo do WhatsApp (texto com prefixo `N@` seguido de campos base64 separados por vírgula) e o login remoto do Discord (`discord.com/ra/`). Cada padrão precisa de um exemplo de fonte pública nos testes; um formato sem fonte fica de fora e é anotado no PR. A comparação usa o esquema e o primeiro segmento depois dele, com ou sem `//` (então `tg:login` e `tg://login` casam), sem diferenciar maiúsculas. Um `intent://` cujo `scheme=` e host casem com uma regra também vira barreira. Governs R4.
+- KTD6. **O núcleo devolve um resultado estruturado, e o app transforma em texto.** O resultado traz o tipo, os achados e a ação principal como enums. As frases em português ficam nos recursos de string do Android, então trocar uma frase não mexe na lógica. Governs R3, R5, R8.
+- KTD7. **A ação principal é decidida em `:core`.** Barreira: só "Fechar". Abre outro app: "Fechar" é principal, "Abrir" é secundária. Link com achado: "Copiar" é principal, "Abrir" é secundária. Link sem achado: "Abrir" é principal, e nenhum estado usa verde nem a palavra "seguro". Demais tipos: Wi-Fi, "Abrir configurações de Wi-Fi" (copiar senha é secundária); ligação, "Abrir discador"; SMS, "Abrir mensagens"; contato, "Adicionar contato"; cripto, Pix e texto puro, "Copiar". "Fechar" existe em todos. A ação principal é um botão preenchido e as secundárias são botões de texto, para a diferença não depender só de cor; com alerta, a secundária diz "Abrir mesmo assim". Governs R7, R12, R13, R14.
+- KTD8. **Ações por tipo usam intents do sistema, sem permissões novas.** Link abre no navegador (`ACTION_VIEW`). Ligação abre o discador (`ACTION_DIAL`, nunca `ACTION_CALL`). SMS abre o app de mensagens preenchido (`ACTION_SENDTO`). Contato abre a tela de novo contato. Wi-Fi mostra a rede e permite copiar a senha e abrir as configurações de Wi-Fi. Cripto, Pix e texto puro só permitem copiar. Toda abertura trata a ausência de app capaz (`ActivityNotFoundException`) com uma frase em português, sem travar. Rejeitado: conectar ao Wi-Fi pelo app, porque exige permissões de rede e a pessoa perde a chance de ver para onde está indo. Governs R8, R9, R10, R14.
+- KTD9. **Checagens de link em `:core`, sem rede.** Encurtador: o host está numa lista embutida (pelo menos `qrco.de`, `me-qr.com`, `qrs.ly`, `bit.ly`, `tinyurl.com`, `cutt.ly`, `is.gd`, `t.ly`, `rebrand.ly`) ou é subdomínio dela. Punycode: o host, convertido para ASCII (`IDN.toASCII`) antes de todas as checagens, tem algum rótulo começando com `xn--`; assim um domínio em Unicode que imita outro também acusa. Endereço não verificado: um link http(s) cujo host não dá para extrair ou converter vira achado próprio, nunca "sem achado". Host IP: IPv4 em notação de pontos ou IPv6 entre colchetes. APK: o caminho termina em `.apk`, ignorando query e fragmento. Governs R11.
+- KTD10. **Build: wrapper do Gradle, catálogo de versões e inclusão condicional do `:app`.** `settings.gradle.kts` só inclui `:app` quando encontra o SDK Android (`local.properties` com `sdk.dir` ou `ANDROID_HOME`), então `:core` testa numa máquina que só tem JDK. O GitHub Actions roda num runner Ubuntu, que já traz o SDK, e executa os testes de `:core`, os testes unitários de `:app` e o build de debug. minSdk 24; demais versões ficam no catálogo e usam as estáveis atuais na hora de implementar.
+- KTD11. **Histórico como um arquivo JSON no armazenamento privado do app, com no máximo 200 entradas, as mais novas primeiro.** Rejeitado: Room, porque esquema e migrações não se pagam para uma lista plana. A entrada é montada em `:core` a partir do resultado da classificação, e o tipo de entrada para barreira não tem campo de conteúdo. Governs R15, R16, R17.
+
+### High-Level Technical Design
+
+```mermaid
+flowchart TB
+  CS[Google Code Scanner] -->|texto bruto| CL[core: classificador KTD4/KTD5]
+  CL --> LC[core: checagens de link KTD9]
+  CL --> PR[core: resultado e ação principal KTD7]
+  LC --> PR
+  PR --> UI[app: telas Compose + strings pt-BR KTD6]
+  PR --> HI[core: entrada de histórico redigida KTD11]
+  HI --> ST[app: arquivo JSON privado]
+  UI -->|ação escolhida| IN[app: intents do sistema KTD8]
+```
+
+### Assumptions
+
+- Os padrões de KTD5 cobrem os formatos atuais. Os apps mudam os formatos, e um formato novo cai no aviso genérico de R7 até uma atualização.
+- AE6 vale depois que o módulo do leitor está no aparelho: na instalação pela Play Store, ou na primeira abertura com rede numa instalação avulsa (KTD2).
+- Se o formato do QR do WhatsApp não for confirmado (KTD5), ele cai em texto puro, que só oferece copiar; nada abre, mas a explicação da barreira não aparece.
+- A pessoa tem Google Play services; sem ele o leitor não abre. Distribuição pela Play Store fica fora desta fatia.
+- O limite de 200 entradas no histórico basta para a v1.
+- O SDK Android não é instalado nesta máquina: aceitar as licenças dele cabe ao dono. A validação do `:app` acontece no CI.
+
+### Output Structure
+
+```text
+settings.gradle.kts
+build.gradle.kts
+gradle/libs.versions.toml
+gradlew, gradlew.bat, gradle/wrapper/
+.github/workflows/ci.yml
+core/build.gradle.kts
+core/src/main/kotlin/com/mandacaru/qrscanner/core/
+core/src/test/kotlin/com/mandacaru/qrscanner/core/
+app/build.gradle.kts
+app/src/main/AndroidManifest.xml
+app/src/main/kotlin/com/mandacaru/qrscanner/
+app/src/main/res/values/strings.xml
+app/src/test/kotlin/com/mandacaru/qrscanner/
+```
+
+---
+
+## Implementation Units
+
+### U1. Esqueleto do projeto e CI
+
+**Goal:** um projeto Gradle com `:core` e `:app` que compila, mais um workflow de CI que prova isso.
+
+**Requirements:** suporte a todos; KTD1, KTD10.
+
+**Dependencies:** nenhuma.
+
+**Files:** `settings.gradle.kts`, `build.gradle.kts`, `gradle/libs.versions.toml`, `gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.properties`, `gradle/wrapper/gradle-wrapper.jar`, `.gitignore`, `core/build.gradle.kts`, `app/build.gradle.kts`, `app/src/main/AndroidManifest.xml`, `.github/workflows/ci.yml`, `README.md`.
+
+**Approach:**
+1. Instalar localmente um JDK 17 e o Gradle (Homebrew) só para gerar o wrapper e rodar `:core`.
+2. `:core` usa o plugin Kotlin JVM e JUnit; `:app` usa o Android Gradle Plugin, Kotlin e Compose.
+3. Aplicar a inclusão condicional de KTD10.
+4. Workflow: JDK 17, cache do Gradle, testes de `:core`, testes unitários de `:app`, `assembleDebug`.
+5. README curto, em português: o que o app faz e como rodar os testes.
+
+**Test expectation:** none -- esqueleto; a prova é `:core` compilar localmente e o CI passar.
+
+**Verification:** a tarefa de teste de `:core` roda localmente sem SDK Android; o CI compila o APK de debug.
+
+### U2. Classificação do conteúdo
+
+**Goal:** transformar o texto bruto do QR num tipo de conteúdo, com login e vinculação detectados primeiro.
+
+**Requirements:** R4, R6, R7, R9, R10, AE1, AE2, AE5; KTD3, KTD4, KTD5.
+
+**Dependencies:** U1.
+
+**Files:** `core/src/main/kotlin/com/mandacaru/qrscanner/core/QrContent.kt`, `core/src/main/kotlin/com/mandacaru/qrscanner/core/Classifier.kt`, `core/src/main/kotlin/com/mandacaru/qrscanner/core/rules/AccountLinkRules.kt`, `core/src/main/kotlin/com/mandacaru/qrscanner/core/rules/KnownTypeRules.kt`, `core/src/test/kotlin/com/mandacaru/qrscanner/core/ClassifierTest.kt`.
+
+**Approach:**
+- Tipos: barreira de conta (com qual app), link, Wi-Fi (rede, segurança, senha), ligação, SMS (número, texto), cripto (moeda, endereço), contato, Pix, abre outro app (esquema), texto puro.
+- Wi-Fi no formato `WIFI:`; ligação `tel:`; SMS `smsto:` e `sms:`; contato `BEGIN:VCARD` e `MECARD:`; cripto pelos esquemas `bitcoin:`, `ethereum:`, `litecoin:`; Pix por payload EMV iniciando em `000201` e contendo `br.gov.bcb.pix` sem diferenciar maiúsculas (sem decodificar campos).
+- Espaços nas pontas são removidos antes de classificar.
+
+**Execution note:** escreva os testes de barreira antes do classificador; são a garantia central do app.
+
+**Test scenarios:**
+- Covers AE1. `tg://login?token=abc` vira barreira do Telegram.
+- `TG://LOGIN?token=abc` também vira barreira (esquema sem diferenciar maiúsculas).
+- `tg:login?token=abc` (sem `//`) vira barreira do Telegram.
+- `intent://login?token=abc#Intent;scheme=tg;end` vira barreira do Telegram, não "abre outro app".
+- `sgnl://linkdevice?uuid=x&pub_key=y` e `tsdevice:/?uuid=x&pub_key=y` viram barreira do Signal.
+- Um exemplo público do QR multi-dispositivo do WhatsApp vira barreira do WhatsApp.
+- Texto comum com vírgulas e `@` (ex.: `fulano@email.com, beltrano@email.com`) não vira barreira do WhatsApp.
+- `https://discord.com/ra/abc` vira barreira do Discord.
+- `https://exemplo.com` vira link.
+- `WIFI:T:WPA;S:Casa;P:senha;;` vira Wi-Fi com rede `Casa`.
+- `tel:+5511999999999` vira ligação; `smsto:+5511999999999:oi` vira SMS com texto `oi`.
+- `bitcoin:bc1q...` vira cripto.
+- Covers AE5. Um payload Pix estático válido vira Pix; o mesmo payload com `BR.GOV.BCB.PIX` em maiúsculas também.
+- `Senha: 1234` e `Obs: sala 3` viram texto puro, não "abre outro app".
+- Covers AE2. `intent://abrir#Intent;scheme=x;end` e `meuapp://qualquer` viram "abre outro app".
+- `apenas um texto` vira texto puro; string vazia vira texto puro.
+
+**Verification:** todos os cenários passam; nenhum formato de barreira é classificado como outro tipo.
+
+### U3. Checagens rápidas de link
+
+**Goal:** apontar, sem rede, os quatro sinais de R11 num link, e marcar como "endereço não verificado" o link que não dá para checar.
+
+**Requirements:** R11, AE3; KTD9.
+
+**Dependencies:** U2.
+
+**Files:** `core/src/main/kotlin/com/mandacaru/qrscanner/core/LinkChecks.kt`, `core/src/test/kotlin/com/mandacaru/qrscanner/core/LinkChecksTest.kt`.
+
+**Approach:** devolve a lista de achados (encurtador, punycode, IP, APK, endereço não verificado); um link pode ter vários. O host passa por `IDN.toASCII` antes das checagens, e um host que não dá para extrair ou converter gera o achado "endereço não verificado" (KTD9).
+
+**Test scenarios:**
+- `https://qrco.de/abc` acusa encurtador; `https://sub.bit.ly/x` também.
+- `https://xn--pypal-4ve.com` acusa punycode.
+- `https://аpple.com` (com "а" cirílico, em Unicode) acusa punycode.
+- `https://exa mple.com/` e `http://` sem host acusam "endereço não verificado".
+- `http://192.168.0.10/login` e `http://[2001:db8::1]/` acusam host IP.
+- Covers AE3. `https://exemplo.com/app.apk?v=2` acusa APK; `https://exemplo.com/APK.APK` também.
+- `https://exemplo.com/apk-guia` não acusa APK.
+- `https://bit.ly.exemplo.com` não acusa encurtador.
+- Um link com encurtador e APK acusa os dois.
+
+**Verification:** cenários passam; nenhuma checagem faz acesso à rede.
+
+### U4. Resultado e ação principal
+
+**Goal:** dado o conteúdo classificado, decidir as ações disponíveis e qual é a principal.
+
+**Requirements:** R5, R7, R8, R12, R13, R14, AE2, AE3, AE4; KTD6, KTD7, KTD8.
+
+**Dependencies:** U2, U3.
+
+**Files:** `core/src/main/kotlin/com/mandacaru/qrscanner/core/ScanResult.kt`, `core/src/test/kotlin/com/mandacaru/qrscanner/core/ScanResultTest.kt`.
+
+**Approach:** um resultado tem tipo, achados, ações disponíveis e a ação principal. Barreira não tem ação de abrir nem de copiar (R4).
+
+**Test scenarios:**
+- Covers AE1. Barreira: ações = só Fechar.
+- Covers AE2. Abre outro app: Fechar é principal, Abrir existe como secundária.
+- Covers AE3. Link com APK: Copiar é principal, Abrir é secundária.
+- Covers AE4. Link sem achado: Abrir é principal, Copiar existe; o resultado marca "nada suspeito nas checagens rápidas".
+- Link com "endereço não verificado": Copiar é principal, Abrir é secundária, e o resultado não diz "nada suspeito".
+- Wi-Fi: Abrir configurações é principal, Copiar senha é secundária; ligação: Abrir discador é principal; SMS: Abrir mensagens; contato: Adicionar contato.
+- Cripto, Pix e texto puro: Copiar é principal, e Fechar é a única outra ação.
+
+**Verification:** cenários passam; nenhum estado de resultado tem rótulo "seguro".
+
+### U5. Histórico no núcleo
+
+**Goal:** montar, guardar e limpar o histórico sem nunca guardar conteúdo de barreira.
+
+**Requirements:** R15, R16, R17, AE7; KTD11.
+
+**Dependencies:** U4.
+
+**Files:** `core/src/main/kotlin/com/mandacaru/qrscanner/core/History.kt`, `core/src/test/kotlin/com/mandacaru/qrscanner/core/HistoryTest.kt`.
+
+**Approach:** entrada = data, tipo, achados e, só para tipos que não são barreira, o conteúdo. Repositório lê e grava um arquivo JSON num diretório recebido; arquivo ausente ou corrompido vira histórico vazio.
+
+**Test scenarios:**
+- Covers AE7. Uma barreira do WhatsApp entra no histórico sem nenhum trecho do conteúdo original no JSON gravado.
+- Um link entra com a URL.
+- Ao passar de 200 entradas, a mais antiga sai.
+- Limpar apaga todas as entradas e o arquivo fica vazio.
+- Arquivo corrompido é lido como histórico vazio, sem erro.
+
+**Verification:** cenários passam em JVM com diretório temporário.
+
+### U6. Leitura, telas de resultado e barreira
+
+**Goal:** o app abre o leitor, mostra a tela certa para cada resultado em português e executa as ações.
+
+**Requirements:** R1, R2, R3, R4, R5, R7, R8, R9, R10, R12, R13, R14, F1, F2, AE1–AE6; KTD2, KTD6, KTD7, KTD8.
+
+**Dependencies:** U4.
+
+**Files:** `app/src/main/AndroidManifest.xml`, `app/src/main/kotlin/com/mandacaru/qrscanner/MainActivity.kt`, `app/src/main/kotlin/com/mandacaru/qrscanner/ui/HomeScreen.kt`, `app/src/main/kotlin/com/mandacaru/qrscanner/ui/ResultScreen.kt`, `app/src/main/kotlin/com/mandacaru/qrscanner/ui/BarrierScreen.kt`, `app/src/main/kotlin/com/mandacaru/qrscanner/ui/ResultText.kt`, `app/src/main/kotlin/com/mandacaru/qrscanner/Actions.kt`, `app/src/main/res/values/strings.xml`, `app/src/test/kotlin/com/mandacaru/qrscanner/ResultTextTest.kt`.
+
+**Approach:**
+1. Tela inicial com o botão "Ler QR" e o acesso ao histórico.
+2. Resultado do leitor vai para `:core`; a tela mostra a primeira frase do tipo, os achados e os botões na ordem de KTD7, com estilo de destaque só na ação principal.
+3. A barreira usa tom de alerta, explica o que o código concede e aponta o menu de aparelhos conectados do app em questão (R5). Use o nome do menu confirmado na mesma fonte pública exigida por KTD5; sem confirmação, use "no menu de aparelhos conectados do próprio app".
+4. Leitura cancelada volta à tela inicial sem mensagem de erro; falha do leitor, inclusive módulo ainda não baixado, mostra uma frase simples. Na primeira abertura, pedir o módulo do leitor (KTD2).
+5. Toda abertura de intent passa pelo tratamento de KTD8 para quando nenhum app abre o código.
+5. Nenhuma tela usa verde.
+
+**Test scenarios:**
+- Todo tipo e todo achado do `:core` tem uma frase mapeada (teste percorre os enums).
+- Covers AE1. O texto da barreira de cada app (Telegram, Signal, WhatsApp, Discord) menciona acesso à conta e o menu onde a vinculação legítima acontece.
+- Covers AE4. O texto de link sem achado é "nada suspeito nas checagens rápidas" e não contém "seguro".
+
+**Verification:** o teste unitário de `:app` passa no CI e o APK de debug compila. Testar num aparelho com os QR de exemplo fica para o dono, porque esta máquina não tem SDK nem emulador.
+
+### U7. Tela de histórico
+
+**Goal:** a pessoa vê as leituras anteriores e pode apagar todas.
+
+**Requirements:** R15, R16, R17, AE7; KTD11.
+
+**Dependencies:** U5, U6.
+
+**Files:** `app/src/main/kotlin/com/mandacaru/qrscanner/ui/HistoryScreen.kt`, `app/src/main/kotlin/com/mandacaru/qrscanner/MainActivity.kt`, `app/src/main/res/values/strings.xml`.
+
+**Approach:** cada leitura entra no histórico por `:core` (U5) ao mostrar o resultado. A tela lista data, tipo e frase curta; barreira aparece como "QR de login ou vinculação bloqueado". Lista vazia mostra "Nenhuma leitura ainda". As entradas só exibem informação: tocar numa delas não abre nada, para o histórico nunca contornar a tela de resultado. "Apagar histórico" pede confirmação antes de apagar.
+
+**Test expectation:** a regra de redação e limpeza já é coberta em U5; aqui só a fiação de UI, provada pelo build.
+
+**Verification:** o APK compila no CI com a tela ligada à navegação.
+
+---
+
+## Verification Contract
+
+| Gate | Onde | Prova |
+|---|---|---|
+| `./gradlew :core:test` | local (JDK 17) e CI | classificação, checagens, ação principal e histórico (U2–U5) |
+| `./gradlew :app:testDebugUnitTest` | CI | todo tipo e achado tem texto em pt-BR (U6) |
+| `./gradlew :app:assembleDebug` | CI | o app compila com Code Scanner, telas e histórico (U6, U7) |
+
+Teste em aparelho real fica de fora desta entrega e é anotado no PR.
+
+---
+
+## Definition of Done
+
+- Todos os gates do Verification Contract passam, e o CI do PR está verde.
+- Nenhum formato de barreira de KTD5 entra no PR sem teste com exemplo de fonte pública.
+- Nenhum texto do app contém "seguro" para link, e nenhum estado usa verde.
+- O histórico gravado nunca contém conteúdo de QR de barreira (U5).
+- Código de tentativas abandonadas foi removido do diff.
