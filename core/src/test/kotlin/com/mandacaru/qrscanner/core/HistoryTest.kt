@@ -1,11 +1,15 @@
 package com.mandacaru.qrscanner.core
 
+import com.mandacaru.qrscanner.core.mandacaru.RemoteResult
+import com.mandacaru.qrscanner.core.mandacaru.RemoteVerdict
 import java.io.File
 import java.nio.file.Files
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -67,6 +71,85 @@ class HistoryTest {
         store.clear()
         assertEquals(emptyList(), store.load())
         assertFalse(store.file.readText().contains("exemplo"))
+    }
+
+    private val pending = MandacaruCheck(scanId = "s1", status = CheckStatus.PENDING)
+    private val done = MandacaruCheck(
+        scanId = "s1",
+        status = CheckStatus.DONE,
+        result = RemoteResult(RemoteVerdict.MALICIOUS, "https://fim.example/", redirectCount = 3, cloaking = true, observations = 2),
+        finishedAtMillis = 99,
+    )
+
+    @Test
+    fun newEntriesHaveDistinctIds() {
+        val first = entry("https://exemplo.com")
+        val second = entry("https://exemplo.com")
+        assertNotNull(first.id)
+        assertNotEquals(first.id, second.id)
+        assertNull(first.check)
+    }
+
+    @Test
+    fun barrierNeverGetsACheck() {
+        val barrier = entry(WhatsAppSample.QR)
+        store.add(barrier)
+        store.updateCheck(barrier.id!!, pending)
+        assertNull(store.load().single().check)
+        assertEquals(emptyList(), store.pendingChecks())
+    }
+
+    @Test
+    fun checkGoesFromPendingToDoneKeepingTheOrder() {
+        val older = entry("https://um.example", at = 1)
+        val target = entry("https://dois.example", at = 2)
+        val newer = entry("https://tres.example", at = 3)
+        listOf(older, target, newer).forEach(store::add)
+
+        store.updateCheck(target.id!!, pending)
+        assertEquals(pending, store.load()[1].check)
+
+        store.updateCheck(target.id, done)
+        val loaded = store.load()
+        assertEquals(listOf(newer.id, target.id, older.id), loaded.map { it.id })
+        assertEquals(done, loaded[1].check)
+        assertEquals(target.copy(check = done), loaded[1])
+        assertNull(loaded[0].check)
+        assertNull(loaded[2].check)
+    }
+
+    @Test
+    fun updatingAMissingEntryChangesNothing() {
+        val gone = entry("https://exemplo.com")
+        store.add(gone)
+        store.clear()
+        store.updateCheck(gone.id!!, done)
+        assertEquals(emptyList(), store.load())
+    }
+
+    @Test
+    fun oldHistoryFileIsReadWhole() {
+        store.file.writeText(
+            """[{"timestampMillis":2,"kind":"LINK","findings":["APK"],"content":"https://exemplo.com/app.apk"},""" +
+                """{"timestampMillis":1,"kind":"ACCOUNT_LINK","app":"WHATSAPP"}]""",
+        )
+        val loaded = store.load()
+        assertEquals(2, loaded.size)
+        assertEquals("https://exemplo.com/app.apk", loaded[0].content)
+        assertEquals(AccountApp.WHATSAPP, loaded[1].app)
+        assertTrue(loaded.all { it.id == null && it.check == null })
+    }
+
+    @Test
+    fun pendingChecksListsOnlyPendingOnes() {
+        val waiting = entry("https://um.example")
+        val finished = entry("https://dois.example")
+        val untouched = entry("https://tres.example")
+        listOf(waiting, finished, untouched).forEach(store::add)
+        store.updateCheck(waiting.id!!, pending)
+        store.updateCheck(finished.id!!, done)
+
+        assertEquals(listOf(waiting.id), store.pendingChecks().map { it.id })
     }
 
     @Test
