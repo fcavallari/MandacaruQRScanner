@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Mandacaru QR</string>
+    <string name="home_privacy_policy">Política de privacidade</string>
 
     <!-- Tela inicial -->
     <string name="home_title">Leitor de QR que avisa antes de abrir</string>
