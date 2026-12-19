@@ -190,6 +190,7 @@ class PixCodeTest {
         assertTrue(code.dynamic)
         assertEquals("pix.example.com/qr/v2/9d36b84f", code.url)
         assertEquals("pix.example.com", code.providerHost)
+        assertTrue(code.providerFindings.isEmpty())
         assertNull(code.key)
         assertNull(code.keyType)
         assertNull(code.shownKey)
@@ -204,6 +205,16 @@ class PixCodeTest {
         assertEquals("pix.example.com", host("https://banco.com.br@pix.example.com:8443/qr"))
         assertEquals("pix.example.com", host("pix.example.com?id=1"))
         assertNull(host("https:///qr"))
+    }
+
+    @Test
+    fun dynamicAddressGetsTheSameLocalWarningsAsAWebLink() {
+        val code = PixCode(null, null, null, null, null, "taxascorreios.test/qr", null, crcValid = true)
+        assertEquals("taxascorreios.test", code.providerHost)
+        assertEquals(listOf(LinkFinding.DOMAIN_LOOKALIKE), code.providerFindings)
+        val unreadable = code.copy(url = "ftp://example.test/qr")
+        assertNull(unreadable.providerHost)
+        assertEquals(listOf(LinkFinding.UNVERIFIED_ADDRESS), unreadable.providerFindings)
     }
 
     // --- History ---

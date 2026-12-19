@@ -3,9 +3,9 @@
 Leitor de QR code para Android que mostra o que o código faz antes de qualquer coisa acontecer.
 
 - **Barreira para QR de login e vinculação.** Códigos que entregam a conta do Telegram, Signal, WhatsApp ou Discord a outro computador não são abertos nem copiados. O app explica o risco e diz onde a vinculação de verdade acontece.
-- **Checagens rápidas de link, sem internet.** Encurtadores, domínios que imitam outros, endereços numéricos e links que baixam instaladores recebem um aviso. Nenhum link é chamado de seguro.
+- **Checagens rápidas de link, sem internet.** O app destaca o domínio e avisa sobre nomes parecidos com os de serviços brasileiros, caracteres internacionais ou codificados, texto antes do `@`, HTTP, encurtadores, endereços numéricos e links de instaladores. Com um alerta, abrir fica como ação secundária. [Veja a pesquisa e a cobertura](docs/security/qr-phishing-br.md).
 - **Uma frase para cada tipo de código.** Wi-Fi, ligação, SMS, contato, Pix, criptomoeda e códigos que abririam outro app.
-- **Pix lido no celular.** O app mostra o que o código diz (recebedor, cidade, valor e chave) e confere o código de conferência (CRC). Como esses dados são escritos por quem gerou o código, a tela sempre manda conferir o recebedor no app do banco.
+- **Pix lido no celular.** O app mostra o que o código diz (recebedor, cidade, valor e chave), confere o CRC e aplica as checagens locais ao endereço informado em cobranças dinâmicas. Antes de pagar, confira o recebedor e o valor no app do banco.
 - **Histórico só no celular.** Nunca guarda o conteúdo de QR de login ou vinculação, nem senhas de Wi-Fi.
 - **Checar no Mandacaru, para convidados.** Na tela de um link, quem entrou com uma conta Google convidada pode pedir que o Mandacaru Scanner abra a página e diga o que viu.
 

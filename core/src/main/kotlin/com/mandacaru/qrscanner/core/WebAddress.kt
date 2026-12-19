@@ -2,15 +2,16 @@ package com.mandacaru.qrscanner.core
 
 import java.io.ByteArrayOutputStream
 import java.net.IDN
+import java.net.URI
+import java.net.URISyntaxException
 
 /**
  * The parts of an http(s) address the safety checks need, extracted by hand.
  * java.net.URI is not used because it gives no host for a Unicode domain, which is
  * exactly the lookalike-domain case the checks must catch.
  *
- * Parsing follows what a browser does with the same text (the WHATWG URL rules), so the
- * checks look at the host and path the browser will actually open: tabs and line breaks
- * are dropped, a backslash counts as a slash, and "." / ".." path segments are resolved.
+ * This extracts the parts used by the offline checks. It applies some WHATWG URL rules, such as
+ * decoding host escapes and treating backslashes as slashes. It does not resolve redirects.
  */
 internal class WebAddress private constructor(
     /** Lowercase ASCII host without a trailing dot, or null when the host is missing or not a valid domain. */
@@ -19,6 +20,9 @@ internal class WebAddress private constructor(
     val isIp: Boolean,
     /** Path without query or fragment, percent-decoded, with dot segments resolved and repeated slashes collapsed. */
     val path: String,
+    val hasUserInfo: Boolean,
+    val hasObscuredAuthority: Boolean,
+    val usesHttp: Boolean,
 ) {
     companion object {
         private val SCHEME = Regex("^https?://", RegexOption.IGNORE_CASE)
@@ -31,20 +35,47 @@ internal class WebAddress private constructor(
         fun parse(url: String): WebAddress {
             val cleaned = url.filterNot { it == '\t' || it == '\n' || it == '\r' }.replace('\\', '/')
             val afterScheme = SCHEME.replaceFirst(cleaned, "")
-            val authorityEnd = afterScheme.indexOfAny(charArrayOf('/', '?', '#')).let { if (it < 0) afterScheme.length else it }
-            val authority = afterScheme.substring(0, authorityEnd).substringAfterLast('@')
-            val rest = afterScheme.substring(authorityEnd)
+            val authority = afterScheme.takeWhile { it !in "/?#" }
+            val hostAndPort = authority.substringAfterLast('@')
+            val originalAuthority = SCHEME.replaceFirst(url, "").takeWhile { it !in "/?#" }
+            val hasUserInfo = '@' in authority
+            val changedAuthority = originalAuthority != authority
+            val usesHttp = cleaned.startsWith("http://", ignoreCase = true)
+            val rest = afterScheme.substring(authority.length)
             val path = if (rest.startsWith("/")) normalizePath(rest.substringBefore('?').substringBefore('#')) else ""
 
-            if (authority.startsWith("[")) {
-                val inside = authority.substringAfter('[').substringBefore(']', missingDelimiterValue = "")
-                val valid = inside.isNotEmpty() && inside.all { it.isLetterOrDigit() || it == ':' || it == '.' }
-                return WebAddress(if (valid) "[${inside.lowercase()}]" else null, isIp = valid, path)
+            val bracketed = hostAndPort.startsWith('[')
+            val hostEnd = if (bracketed) hostAndPort.indexOf(']') + 1 else hostAndPort.indexOf(':')
+            val rawHost = if (hostEnd == -1) hostAndPort else hostAndPort.substring(0, hostEnd)
+            val portSuffix = hostAndPort.substring(rawHost.length)
+            val ascii = when {
+                !validPortSuffix(portSuffix) -> null
+                bracketed -> ipv6Literal(rawHost)
+                else -> toAscii(percentDecode(rawHost))
             }
+            // Some Unicode characters map to plain ASCII during IDN conversion, including alternate dots.
+            val mappedToAscii = rawHost.any { it.code > 127 } && ascii?.split('.')?.none { it.startsWith("xn--") } == true
+            val obscured = changedAuthority || '%' in rawHost || mappedToAscii
+            return WebAddress(ascii, ascii != null && (bracketed || endsInNumber(ascii)), path, hasUserInfo, obscured, usesHttp)
+        }
 
-            val host = authority.substringBefore(':')
-            val ascii = toAscii(host)
-            return WebAddress(ascii, isIp = ascii != null && endsInNumber(ascii), path)
+        private fun validPortSuffix(suffix: String): Boolean {
+            if (suffix.isEmpty() || suffix == ":") return true
+            if (!suffix.startsWith(':')) return false
+            val digits = suffix.drop(1)
+            if (!digits.all { it in '0'..'9' }) return false
+            val port = digits.trimStart('0').ifEmpty { "0" }.toIntOrNull() ?: return false
+            return port <= 65535
+        }
+
+        private fun ipv6Literal(host: String): String? {
+            if ('%' in host) return null
+            return try {
+                // URI checks literal IPv6 syntax without DNS. Domain names continue to use IDN.
+                URI("https://$host").host?.lowercase()
+            } catch (e: URISyntaxException) {
+                null
+            }
         }
 
         /**
@@ -63,7 +94,7 @@ internal class WebAddress private constructor(
             } catch (e: IllegalArgumentException) {
                 return null
             }
-            return ascii.takeIf { ASCII_HOST.matches(it) }?.removeSuffix(".")
+            return ascii.removeSuffix(".").takeIf { it.length <= 253 && ASCII_HOST.matches(ascii) }
         }
 
         private fun normalizePath(raw: String): String {
@@ -85,14 +116,14 @@ internal class WebAddress private constructor(
             val bytes = ByteArrayOutputStream()
             var i = 0
             while (i < text.length) {
-                val c = text[i]
-                val isEscape = c == '%' && i + 2 < text.length && isHexDigit(text[i + 1]) && isHexDigit(text[i + 2])
+                val isEscape = text[i] == '%' && i + 2 < text.length && isHexDigit(text[i + 1]) && isHexDigit(text[i + 2])
                 if (isEscape) {
                     bytes.write(text.substring(i + 1, i + 3).toInt(16))
                     i += 3
                 } else {
-                    bytes.write(c.toString().toByteArray(Charsets.UTF_8))
-                    i += 1
+                    val end = i + Character.charCount(text.codePointAt(i))
+                    bytes.write(text.substring(i, end).toByteArray(Charsets.UTF_8))
+                    i = end
                 }
             }
             return bytes.toString(Charsets.UTF_8.name())

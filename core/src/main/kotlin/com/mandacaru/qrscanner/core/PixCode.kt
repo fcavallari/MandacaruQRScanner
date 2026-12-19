@@ -26,17 +26,23 @@ data class PixCode(
 ) {
     val dynamic: Boolean get() = url != null
 
-    /**
-     * The provider's host, for "os dados vêm de …". The spec writes [url] without a scheme, but
-     * a code can carry anything, so a scheme, user info and port are dropped.
-     */
-    val providerHost: String? get() = url
-        ?.substringAfter("://")
-        ?.substringBefore('/')
-        ?.substringBefore('?')
-        ?.substringAfterLast('@')
-        ?.substringBefore(':')
-        ?.ifEmpty { null }
+    private val providerAddress: WebAddress? by lazy {
+        url?.let {
+            when {
+                WebAddress.isWebAddress(it) -> WebAddress.parse(it)
+                OTHER_URL_SCHEME.containsMatchIn(it) -> null
+                else -> WebAddress.parse("https://$it")
+            }
+        }
+    }
+
+    /** The host written in the code. Dynamic Pix normally omits the scheme. */
+    val providerHost: String? get() = providerAddress?.asciiHost
+
+    /** Local warnings about the address written in a dynamic code, without requesting its details. */
+    val providerFindings: List<LinkFinding>
+        get() = providerAddress?.let(LinkChecks::check)
+            ?: if (dynamic) listOf(LinkFinding.UNVERIFIED_ADDRESS) else emptyList()
 
     /** The amount as "R$ 1.234,50", or null when there is none or it is not a plain number. */
     val amountBrl: String? get() = amount?.let(::formatBrl)
@@ -58,6 +64,7 @@ data class PixCode(
 
     companion object {
         private const val PIX_GUI = "br.gov.bcb.pix"
+        private val OTHER_URL_SCHEME = Regex("^[a-z][a-z0-9+.-]*://", RegexOption.IGNORE_CASE)
 
         /**
          * Reads [payload], or returns null when it is not a well-formed BR Code with a Pix account

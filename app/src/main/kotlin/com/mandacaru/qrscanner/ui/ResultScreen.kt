@@ -19,6 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import com.mandacaru.qrscanner.R
 import com.mandacaru.qrscanner.core.Action
@@ -55,14 +56,19 @@ fun ResultScreen(
                 style = MaterialTheme.typography.headlineSmall,
                 modifier = Modifier.semantics { heading() },
             )
-            if (remote != null) RemoteVerdictCard(remote)
-
+            result.linkHost?.let { host ->
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(stringResource(R.string.link_host_label), style = MaterialTheme.typography.labelLarge)
+                    RawContent(host, leftToRight = true)
+                }
+            }
             details(content).forEach { Text(it, style = MaterialTheme.typography.bodyLarge) }
 
             if (content is QrContent.Link) LinkVerdict(result)
+            if (remote != null) RemoteVerdictCard(remote)
             if (content is QrContent.Pix) PixDetails(content.code)
 
-            shownContent(content)?.let { RawContent(it) }
+            shownContent(content)?.let { RawContent(it, leftToRight = content is QrContent.Link) }
 
             if (remote != null) RemoteDetails(remote) else mandacaru?.invoke()
 
@@ -82,10 +88,12 @@ private fun LinkVerdict(result: ScanResult) {
         Text(stringResource(R.string.link_checks_limit), style = MaterialTheme.typography.bodyMedium)
         return
     }
-    WarningCard(
-        title = stringResource(R.string.link_findings_title),
-        lines = result.findings.map { "• " + stringResource(ResultText.finding(it)) },
-    )
+    if (result.findings.isNotEmpty()) {
+        WarningCard(
+            title = stringResource(R.string.link_findings_title),
+            lines = result.findings.map { "• " + stringResource(ResultText.finding(it)) },
+        )
+    }
 }
 
 /**
@@ -103,6 +111,13 @@ private fun PixDetails(code: PixCode?) {
         WarningCard(
             title = stringResource(R.string.pix_crc_invalid_title),
             lines = listOf(stringResource(R.string.pix_crc_invalid)),
+        )
+    }
+    val providerFindings = code.providerFindings
+    if (providerFindings.isNotEmpty()) {
+        WarningCard(
+            title = stringResource(R.string.pix_provider_findings_title),
+            lines = providerFindings.map { "• " + stringResource(ResultText.finding(it)) },
         )
     }
     // Locals, because properties of a class from :core cannot be smart cast here.
@@ -150,16 +165,17 @@ private fun PixDetails(code: PixCode?) {
 
 /** The scanned text itself, set apart like a slip of paper so it reads as data, not as the app's words. */
 @Composable
-private fun RawContent(text: String) {
+private fun RawContent(text: String, leftToRight: Boolean) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainer,
         contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
         shape = MaterialTheme.shapes.small,
         modifier = Modifier.fillMaxWidth(),
     ) {
+        val monospace = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace)
         Text(
             text,
-            style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
+            style = if (leftToRight) monospace.copy(textDirection = TextDirection.Ltr) else monospace,
             modifier = Modifier.padding(12.dp),
         )
     }

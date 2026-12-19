@@ -33,6 +33,10 @@ object ResultText {
         LinkFinding.PUNYCODE -> R.string.finding_punycode
         LinkFinding.IP_HOST -> R.string.finding_ip_host
         LinkFinding.APK -> R.string.finding_apk
+        LinkFinding.DOMAIN_LOOKALIKE -> R.string.finding_domain_lookalike
+        LinkFinding.USER_INFO -> R.string.finding_user_info
+        LinkFinding.OBSCURED_ADDRESS -> R.string.finding_obscured_address
+        LinkFinding.UNENCRYPTED_HTTP -> R.string.finding_unencrypted_http
         LinkFinding.UNVERIFIED_ADDRESS -> R.string.finding_unverified_address
     }
 

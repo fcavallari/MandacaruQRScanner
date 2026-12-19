@@ -46,6 +46,45 @@ class ScanResultTest {
     }
 
     @Test
+    fun brazilianLookalikesAndMisleadingAddressesDemoteOpening() {
+        val urls = listOf(
+            "https://coreios.test/",             // missing letter
+            "https://corrieos.test/",            // adjacent letters swapped
+            "https://correioos.test/",           // extra letter
+            "https://c0rreios.test/",            // substituted character
+            "https://correios.com.br.example.test/",
+            "https://taxascorreios.test/",
+            "https://taxa-correio.test/",
+            "https://mercado-pago-suporte.test/",
+            "https://gov.br.example.test/",
+            "https://caixa.gov.br.example.test/",
+            "https://%63orreios.test/",
+            "https://info@example.test/",
+            "http://example.test/",
+        )
+        for (url in urls) {
+            val result = scan(url)
+            assertTrue(result.hasWarning, url)
+            assertEquals(COPY, result.primary, url)
+            assertTrue(Action.OPEN_LINK in result.secondary, url)
+            assertFalse(result.withRemote(RemoteVerdict.SAFE).nothingSuspicious, url)
+        }
+    }
+
+    @Test
+    fun comparisonsRespectOfficialBoundariesAndIgnoreUnrelatedWords() {
+        val urls = listOf(
+            "https://WWW.CORREIOS.COM.BR./", "https://www.gov.br/receitafederal",
+            "https://www.detran.sc.gov.br/", "https://www.caixa.gov.br/", "https://banco.bradesco/",
+            "https://blog.bb.com.br/", "https://www.nubank.com.br/", "https://www.mercadopago.com.br/",
+            "https://guiadopix.test/", "https://caixa.test/", "https://gov.test/", "https://bb.test/",
+            "https://correio.test/", "https://loja-de-correias.test/",
+            "https://example.test/correios?url=https://correios.com.br&email=a@b.test",
+        )
+        for (url in urls) assertTrue(scan(url).nothingSuspicious, url)
+    }
+
+    @Test
     fun cleanLinkMakesOpenPrimary() {
         val result = scan("https://exemplo.com")
         assertEquals(OPEN_LINK, result.primary)
@@ -100,6 +139,7 @@ class ScanResultTest {
         assertEquals(COPY, result.primary)
         assertEquals(listOf(OPEN_LINK, CLOSE), result.secondary)
         assertTrue(result.hasWarning)
+        assertFalse(result.nothingSuspicious)
     }
 
     @Test
@@ -116,6 +156,7 @@ class ScanResultTest {
             val result = scan("https://exemplo.com").withRemote(verdict)
             assertEquals(COPY, result.primary, verdict.name)
             assertEquals(listOf(OPEN_LINK, CLOSE), result.secondary, verdict.name)
+            assertFalse(result.nothingSuspicious, verdict.name)
         }
     }
 
