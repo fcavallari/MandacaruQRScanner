@@ -17,6 +17,8 @@ data class ScanResult(
     val secondary: List<Action>,
     /** Mandacaru's verdict, once the person asked for it. */
     val remoteVerdict: RemoteVerdict? = null,
+    /** Host read from the QR itself, shown apart from the full address. */
+    val linkHost: String? = null,
 ) {
     val hasWarning: Boolean
         get() = content is QrContent.AccountLink || content is QrContent.OtherApp || findings.isNotEmpty() ||
@@ -29,17 +31,18 @@ data class ScanResult(
         return copy(primary = primary, secondary = secondary, remoteVerdict = verdict)
     }
 
-    /** Only a link whose quick checks all ran and found nothing. Never means the site is safe. */
+    /** A link with no local or remote warning. Never means the site is safe. */
     val nothingSuspicious: Boolean
-        get() = content is QrContent.Link && findings.isEmpty()
+        get() = content is QrContent.Link && !hasWarning
 
     companion object {
         fun of(raw: String): ScanResult = of(Classifier.classify(raw))
 
         fun of(content: QrContent): ScanResult {
-            val findings = if (content is QrContent.Link) LinkChecks.check(content.url) else emptyList()
+            val address = (content as? QrContent.Link)?.let { WebAddress.parse(it.url) }
+            val findings = address?.let(LinkChecks::check).orEmpty()
             val (primary, secondary) = actionsFor(content, findings)
-            return ScanResult(content, findings, primary, secondary)
+            return ScanResult(content, findings, primary, secondary, linkHost = address?.asciiHost)
         }
 
         private fun actionsFor(content: QrContent, findings: List<LinkFinding>): Pair<Action, List<Action>> =

@@ -28,14 +28,19 @@
 
     <!-- Link -->
     <string name="link_title">Este código abre um site</string>
+    <string name="link_host_label">Domínio ou endereço do link</string>
     <string name="link_nothing_suspicious">Nada suspeito nas checagens rápidas.</string>
     <string name="link_checks_limit">As checagens rápidas não garantem que o site seja confiável. Confira o endereço antes de digitar senhas ou dados pessoais.</string>
     <string name="link_findings_title">Atenção a este link:</string>
     <string name="finding_shortener">O link passa por um serviço que esconde o endereço final, então não dá para ver para onde ele leva.</string>
-    <string name="finding_punycode">O endereço usa letras de outros alfabetos, que podem imitar o nome de um site conhecido.</string>
+    <string name="finding_punycode">O domínio usa caracteres internacionais, como letras com acentos. Alguns caracteres se parecem com os de outros domínios.</string>
     <string name="finding_ip_host">O link leva a um endereço numérico em vez do nome de um site, algo raro em sites conhecidos.</string>
     <string name="finding_apk">O link baixa um instalador de app. Instale apps só pela loja oficial do celular.</string>
-    <string name="finding_unverified_address">Não deu para ler o endereço deste link, então as checagens não puderam ser feitas.</string>
+    <string name="finding_domain_lookalike">O domínio se parece com o de uma instituição ou serviço conhecido. Para entrar na conta ou pagar, use o aplicativo ou site oficial.</string>
+    <string name="finding_user_info">O endereço tem texto antes do símbolo @. Esse texto pode parecer o nome do site, mas o domínio vem depois do @.</string>
+    <string name="finding_obscured_address">O endereço foi escrito de um jeito que dificulta reconhecer o domínio. Confira o domínio com atenção antes de continuar.</string>
+    <string name="finding_unencrypted_http">O endereço usa HTTP, sem proteção para os dados durante a conexão. Evite digitar senhas ou dados de pagamento.</string>
+    <string name="finding_unverified_address">Não deu para identificar o domínio e fazer as checagens do endereço.</string>
 
     <!-- Outros tipos -->
     <string name="wifi_with_password">Este código vai mostrar a rede Wi-Fi %1$s e a senha para você copiar.</string>
@@ -53,7 +58,7 @@
     <string name="contact_unnamed">sem nome</string>
     <string name="contact_how_to">Adicionar contato abre a tela de novo contato para você revisar antes de salvar.</string>
     <string name="pix_title">Este código é um pagamento Pix.</string>
-    <string name="pix_check_in_bank">Confira o recebedor no app do banco antes de pagar.</string>
+    <string name="pix_check_in_bank">Antes de pagar, confira o nome do recebedor e o valor no app do banco. Se algum dado estiver diferente do esperado, não pague.</string>
     <string name="pix_code_says">O que o código diz</string>
     <string name="pix_written_by_author">Esses dados foram escritos por quem gerou o código, e um código falso pode trazer um nome que parece certo.</string>
     <string name="pix_receiver">Recebedor: %1$s</string>
@@ -62,10 +67,11 @@
     <string name="pix_amount_open">Valor: você digita no app do banco</string>
     <string name="pix_key">Chave (%1$s): %2$s</string>
     <string name="pix_description">Mensagem: %1$s</string>
-    <string name="pix_dynamic">Cobrança gerada por um banco ou loja. O valor e o recebedor finais vêm de %1$s e aparecem no app do banco.</string>
+    <string name="pix_dynamic">Endereço de cobrança informado pelo código: %1$s</string>
+    <string name="pix_provider_findings_title">Atenção ao endereço deste Pix:</string>
     <string name="pix_crc_invalid_title">Atenção a este Pix:</string>
     <string name="pix_crc_invalid">O código de conferência não bate, então o texto foi alterado ou está danificado. Prefira pedir outro código a quem está cobrando.</string>
-    <string name="pix_unreadable">Não deu para ler os dados deste Pix. Confira tudo no app do banco antes de pagar.</string>
+    <string name="pix_unreadable">Não deu para ler os dados deste Pix. Confira o recebedor e o valor no app do banco antes de pagar.</string>
     <string name="pix_key_cpf">CPF</string>
     <string name="pix_key_cnpj">CNPJ</string>
     <string name="pix_key_phone">celular</string>
