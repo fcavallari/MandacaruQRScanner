@@ -78,3 +78,7 @@ O login Google só funciona num APK assinado com um certificado registrado no cl
 ```bash
 gh workflow run release.yml --ref <branch>
 ```
+
+## Licença
+
+O código deste projeto é distribuído sob a [Apache License, versão 2.0](LICENSE). As dependências mantêm suas próprias licenças.
