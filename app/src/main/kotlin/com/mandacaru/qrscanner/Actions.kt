@@ -1,6 +1,5 @@
 package com.mandacaru.qrscanner
 
-import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipDescription
 import android.content.ClipboardManager
@@ -93,9 +92,8 @@ object Actions {
     private fun start(context: Context, intent: Intent) {
         try {
             context.startActivity(intent)
-        } catch (e: ActivityNotFoundException) {
-            Toast.makeText(context, R.string.no_app_for_action, Toast.LENGTH_LONG).show()
-        } catch (e: SecurityException) {
+        } catch (e: RuntimeException) {
+            // No app for the intent, not allowed to start it, or a file: address (FileUriExposedException).
             Toast.makeText(context, R.string.no_app_for_action, Toast.LENGTH_LONG).show()
         }
     }

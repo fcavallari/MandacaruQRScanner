@@ -137,7 +137,7 @@ private fun HistoryRow(
         if (entry.kind != ContentKind.ACCOUNT_LINK) {
             entry.content?.let { Text(it, style = MaterialTheme.typography.bodyMedium, maxLines = 2) }
         }
-        if (entry.findings.isNotEmpty() || entry.kind == ContentKind.OTHER_APP) {
+        if (entry.hasWarning) {
             Text(
                 stringResource(R.string.history_with_warning),
                 style = MaterialTheme.typography.labelMedium,

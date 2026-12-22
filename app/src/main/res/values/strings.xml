@@ -43,19 +43,20 @@
     <string name="finding_unverified_address">Não deu para identificar o domínio e fazer as checagens do endereço.</string>
 
     <!-- Outros tipos -->
-    <string name="wifi_with_password">Este código vai mostrar a rede Wi-Fi %1$s e a senha para você copiar.</string>
-    <string name="wifi_without_password">Este código vai mostrar a rede Wi-Fi %1$s, que não tem senha.</string>
+    <string name="wifi_with_password">Este código vai mostrar uma rede Wi-Fi e a senha para você copiar.</string>
+    <string name="wifi_without_password">Este código vai mostrar uma rede Wi-Fi que não tem senha.</string>
+    <string name="wifi_name_label">Nome da rede</string>
     <string name="wifi_how_to">Para conectar, copie a senha, abra as configurações de Wi-Fi e escolha a rede.</string>
     <string name="phone_title">Este código vai abrir o discador com o número %1$s. A ligação só acontece se você tocar em ligar.</string>
     <string name="sms_title">Este código vai preparar um SMS para %1$s. A mensagem só é enviada se você tocar em enviar.</string>
-    <string name="sms_message">Texto da mensagem: %1$s</string>
+    <string name="sms_message_label">Texto da mensagem</string>
     <string name="crypto_title">Este código é um endereço para receber %1$s.</string>
     <string name="crypto_warning">Uma transferência de criptomoeda não pode ser desfeita. Confira com quem você está falando antes de enviar qualquer valor.</string>
     <string name="coin_bitcoin">bitcoin</string>
     <string name="coin_ethereum">ethereum</string>
     <string name="coin_litecoin">litecoin</string>
-    <string name="contact_title">Este código é um contato: %1$s.</string>
-    <string name="contact_unnamed">sem nome</string>
+    <string name="contact_title">Este código é um contato.</string>
+    <string name="contact_data_label">Dados do contato</string>
     <string name="contact_how_to">Adicionar contato abre a tela de novo contato para você revisar antes de salvar.</string>
     <string name="pix_title">Este código é um pagamento Pix.</string>
     <string name="pix_check_in_bank">Antes de pagar, confira o nome do recebedor e o valor no app do banco. Se algum dado estiver diferente do esperado, não pague.</string>

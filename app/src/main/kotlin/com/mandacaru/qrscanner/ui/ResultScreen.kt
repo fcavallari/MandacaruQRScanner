@@ -56,19 +56,14 @@ fun ResultScreen(
                 style = MaterialTheme.typography.headlineSmall,
                 modifier = Modifier.semantics { heading() },
             )
-            result.linkHost?.let { host ->
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(stringResource(R.string.link_host_label), style = MaterialTheme.typography.labelLarge)
-                    RawContent(host, leftToRight = true)
-                }
-            }
+            result.linkHost?.let { LabelledSlip(R.string.link_host_label, it, leftToRight = true) }
             details(content).forEach { Text(it, style = MaterialTheme.typography.bodyLarge) }
 
             if (content is QrContent.Link) LinkVerdict(result)
             if (remote != null) RemoteVerdictCard(remote)
             if (content is QrContent.Pix) PixDetails(content.code)
 
-            shownContent(content)?.let { RawContent(it, leftToRight = content is QrContent.Link) }
+            shownContent(content)?.let { LabelledSlip(slipLabel(content), it, leftToRight = content is QrContent.Link) }
 
             if (remote != null) RemoteDetails(remote) else mandacaru?.invoke()
 
@@ -163,6 +158,14 @@ private fun PixDetails(code: PixCode?) {
     )
 }
 
+@Composable
+private fun LabelledSlip(label: Int?, text: String, leftToRight: Boolean) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        label?.let { Text(stringResource(it), style = MaterialTheme.typography.labelLarge) }
+        RawContent(text, leftToRight)
+    }
+}
+
 /** The scanned text itself, set apart like a slip of paper so it reads as data, not as the app's words. */
 @Composable
 private fun RawContent(text: String, leftToRight: Boolean) {
@@ -185,13 +188,11 @@ private fun RawContent(text: String, leftToRight: Boolean) {
 private fun title(content: QrContent): String = when (content) {
     is QrContent.Link -> stringResource(R.string.link_title)
     is QrContent.Wifi ->
-        if (content.password != null) stringResource(R.string.wifi_with_password, content.ssid)
-        else stringResource(R.string.wifi_without_password, content.ssid)
+        stringResource(if (content.password != null) R.string.wifi_with_password else R.string.wifi_without_password)
     is QrContent.Phone -> stringResource(R.string.phone_title, content.number)
     is QrContent.Sms -> stringResource(R.string.sms_title, content.number)
     is QrContent.Crypto -> stringResource(R.string.crypto_title, stringResource(ResultText.coin(content.coin)))
-    is QrContent.Contact ->
-        stringResource(R.string.contact_title, content.name ?: content.phone ?: stringResource(R.string.contact_unnamed))
+    is QrContent.Contact -> stringResource(R.string.contact_title)
     is QrContent.Pix -> stringResource(R.string.pix_title)
     is QrContent.OtherApp -> stringResource(R.string.other_app_title)
     is QrContent.PlainText -> stringResource(R.string.plain_text_title)
@@ -202,20 +203,30 @@ private fun title(content: QrContent): String = when (content) {
 @Composable
 private fun details(content: QrContent): List<String> = when (content) {
     is QrContent.Wifi -> listOf(stringResource(R.string.wifi_how_to))
-    is QrContent.Sms -> listOfNotNull(content.message?.let { stringResource(R.string.sms_message, it) })
     is QrContent.Crypto -> listOf(stringResource(R.string.crypto_warning))
     is QrContent.Contact -> listOf(stringResource(R.string.contact_how_to))
     is QrContent.OtherApp -> listOf(stringResource(R.string.other_app_body))
     else -> emptyList()
 }
 
-/** The raw text, so the person can see exactly where a link or address points. */
+/** What the code's author wrote, shown as a slip so it reads as data and never as one of the app's sentences. */
 private fun shownContent(content: QrContent): String? = when (content) {
     is QrContent.Link -> content.url
+    is QrContent.Wifi -> content.ssid.ifEmpty { null }
+    is QrContent.Sms -> content.message
+    is QrContent.Contact ->
+        listOfNotNull(content.name, content.phone, content.email).joinToString("\n").ifEmpty { null }
     is QrContent.Crypto -> content.address
     is QrContent.OtherApp -> content.uri
     is QrContent.PlainText -> content.text.ifEmpty { null }
     // A Pix that could be read is shown field by field; the long code adds nothing there.
     is QrContent.Pix -> content.payload.takeIf { content.code == null }
+    else -> null
+}
+
+private fun slipLabel(content: QrContent): Int? = when (content) {
+    is QrContent.Wifi -> R.string.wifi_name_label
+    is QrContent.Sms -> R.string.sms_message_label
+    is QrContent.Contact -> R.string.contact_data_label
     else -> null
 }
