@@ -12,7 +12,7 @@ import com.mandacaru.qrscanner.core.WebAddress
 internal object AccountLinkRules {
 
     fun match(text: String): AccountApp? {
-        val scheme = text.substringBefore(':', missingDelimiterValue = "").lowercase()
+        val scheme = WebAddress.withoutTabsAndNewlines(text.substringBefore(':', missingDelimiterValue = "")).lowercase()
         if (scheme.isEmpty()) return null
         return if (scheme == "intent") matchIntent(text) else matchUri(scheme, text)
     }

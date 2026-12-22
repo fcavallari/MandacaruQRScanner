@@ -110,6 +110,43 @@ class ClassifierTest {
         for (raw in discord) assertEquals(AccountApp.DISCORD, barrierApp(raw), raw)
     }
 
+    // Browsers skip any number of slashes after http(s): and drop tabs and line breaks anywhere.
+    @Test
+    fun webAddressesWithoutTheStandardStartAreBlocked() {
+        val starts = listOf(
+            "https:/", "https:", """https:\\""", "https:///", "ht\ttps://", "HT\r\nTPS:",
+        )
+        for (start in starts) {
+            assertEquals(AccountApp.DISCORD, barrierApp("${start}discord.com/ra/abc"), start)
+            assertEquals(AccountApp.WHATSAPP, barrierApp("${start}wa.me/settings/linked_devices#2@a,b,c,d,1"), start)
+        }
+        assertEquals(AccountApp.DISCORD, barrierApp("""https:\\discord.com\ra\abc"""))
+        assertEquals(AccountApp.DISCORD, barrierApp("intent:/discord.com/ra/abc#Intent;scheme=https;end"))
+    }
+
+    @Test
+    fun spaceAfterTheColonIsPlainText() {
+        assertIs<QrContent.PlainText>(Classifier.classify("http: muito lento"))
+    }
+
+    @Test
+    fun bareWebAddressIsReadAsHttps() {
+        assertEquals(AccountApp.DISCORD, barrierApp("discord.com/ra/abc"))
+        assertEquals(AccountApp.WHATSAPP, barrierApp("wa.me/settings/linked_devices#2@a,b,c,d,1"))
+        for (raw in listOf("www.c0rreios-rastreio.test/pacote", "bit.ly/abc", "WWW.exemplo.test", "café.test/x")) {
+            assertEquals(QrContent.Link("https://$raw"), Classifier.classify(raw), raw)
+        }
+    }
+
+    @Test
+    fun textThatOnlyResemblesAnAddressStaysPlainText() {
+        val texts = listOf(
+            "arquivo.txt", "10.50", "fulano@email.com", "Senha: 1234", "site.com.br", "docs/arquivo.pdf",
+            "www.exemplo.test e mais", "10.50/2",
+        )
+        for (raw in texts) assertEquals(QrContent.PlainText(raw), Classifier.classify(raw), raw)
+    }
+
     @Test
     fun lookalikeAccountLinksAreNotBlocked() {
         assertIs<QrContent.OtherApp>(Classifier.classify("tg://resolve?domain=canal"))
@@ -159,6 +196,16 @@ class ClassifierTest {
     fun sms() {
         assertEquals(QrContent.Sms("+5511999999999", "oi"), Classifier.classify("smsto:+5511999999999:oi"))
         assertEquals(QrContent.Sms("+5511999999999", "oi"), Classifier.classify("sms:+5511999999999?body=oi"))
+    }
+
+    @Test
+    fun textInPlaceOfANumberIsNotAPhoneOrAnSms() {
+        assertIs<QrContent.OtherApp>(Classifier.classify("tel:Seu-celular-tem-virus-ligue-0800"))
+        assertIs<QrContent.PlainText>(Classifier.classify("tel:Seu celular tem vírus"))
+        assertIs<QrContent.OtherApp>(Classifier.classify("smsto:Banco:oi"))
+        assertIs<QrContent.OtherApp>(Classifier.classify("sms:Banco?body=oi"))
+        assertEquals(QrContent.Phone("0800 123 4567"), Classifier.classify("tel:0800 123 4567"))
+        assertEquals(QrContent.Phone("(11) 99999-9999"), Classifier.classify("tel:(11) 99999-9999"))
     }
 
     @Test

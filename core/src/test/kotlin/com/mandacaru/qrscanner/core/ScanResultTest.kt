@@ -85,6 +85,31 @@ class ScanResultTest {
     }
 
     @Test
+    fun officialBrandDomainsAndOrdinaryWordsAreNotLookalikes() {
+        val urls = listOf(
+            "https://www.bancodobrasil.com.br/", "https://www.mercadolivre.com/jms/mlb/lgz/login",
+            "https://www.mercadolibre.com/", "https://nu.com.br/", "https://www.nubank.com/",
+            "https://pagbank.com.br/", "https://www.pagbank.com/", "https://pagseguro.uol.com.br/",
+            "https://www.pagseguro.com/", "https://picpay.com/", "https://picpay.com.br/",
+            "https://www.uol.com.br/", "https://www.bradescoseguros.com.br/", "https://meuapp.test/",
+            "https://brasil.test/", "https://appbr.test/", "https://moderno.test/", "https://governo-digital.test/",
+            "https://correio-digital.test/", "https://correioonline.test/", "https://correiobrasil.test/",
+            "https://nu.com.mx/",
+        )
+        assertEquals(emptyList(), urls.filter { LinkFinding.DOMAIN_LOOKALIKE in scan(it).findings })
+    }
+
+    @Test
+    fun shortQualifiersAndRnForMAreLookalikes() {
+        val urls = listOf(
+            "https://correiosbr.test/", "https://meucorreios.test/", "https://nubankbr.test/",
+            "https://rnercadopago.test/", "https://pagbank-seguro.test/", "https://picpay-suporte.test/",
+            "https://appnubank.test/", "https://bradesco-oficial.test/", "https://pagseguro.uol.com.br.conta.test/",
+        )
+        assertEquals(emptyList(), urls.filterNot { LinkFinding.DOMAIN_LOOKALIKE in scan(it).findings })
+    }
+
+    @Test
     fun cleanLinkMakesOpenPrimary() {
         val result = scan("https://exemplo.com")
         assertEquals(OPEN_LINK, result.primary)

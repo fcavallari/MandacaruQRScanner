@@ -25,22 +25,35 @@ internal class WebAddress private constructor(
     val usesHttp: Boolean,
 ) {
     companion object {
-        private val SCHEME = Regex("^https?://", RegexOption.IGNORE_CASE)
+        // Browsers skip any number of slashes or backslashes after the scheme, including none.
+        private val SCHEME = Regex("""^https?:[/\\]*""", RegexOption.IGNORE_CASE)
+        private val WEB_ADDRESS = Regex("""^https?:\S""", RegexOption.IGNORE_CASE)
+        private val STANDARD_START = Regex("""^https?://(?![/\\])""", RegexOption.IGNORE_CASE)
+        private val BARE_HOST = Regex("""^([\p{L}\p{M}\p{Nd}-]+\.)+\p{L}[\p{L}\p{M}\p{Nd}-]*$""")
+        /** java.net.IDN (IDNA2003) rewrites or drops these, but browsers keep them. */
+        private const val IDNA_DEVIATIONS = "\u00DF\u1E9E\u03C2\u200C\u200D"
         private val ASCII_HOST = Regex("^[a-z0-9-]+(\\.[a-z0-9-]+)*\\.?$")
         private val DECIMAL = Regex("^[0-9]+$")
         private val HEX = Regex("^0x[0-9a-f]*$")
 
-        fun isWebAddress(text: String): Boolean = SCHEME.containsMatchIn(text)
+        fun isWebAddress(text: String): Boolean = WEB_ADDRESS.containsMatchIn(withoutTabsAndNewlines(text))
+
+        fun isBareWebAddress(text: String): Boolean =
+            text.none { it.isWhitespace() } &&
+                BARE_HOST.matches(text.takeWhile { it !in "/?#" }) &&
+                (text.startsWith("www.", ignoreCase = true) || '/' in text)
+
+        fun withoutTabsAndNewlines(text: String): String = text.filterNot { it == '\t' || it == '\n' || it == '\r' }
 
         fun parse(url: String): WebAddress {
-            val cleaned = url.filterNot { it == '\t' || it == '\n' || it == '\r' }.replace('\\', '/')
+            val cleaned = withoutTabsAndNewlines(url).replace('\\', '/')
             val afterScheme = SCHEME.replaceFirst(cleaned, "")
             val authority = afterScheme.takeWhile { it !in "/?#" }
             val hostAndPort = authority.substringAfterLast('@')
             val originalAuthority = SCHEME.replaceFirst(url, "").takeWhile { it !in "/?#" }
             val hasUserInfo = '@' in authority
             val changedAuthority = originalAuthority != authority
-            val usesHttp = cleaned.startsWith("http://", ignoreCase = true)
+            val usesHttp = cleaned.startsWith("http:", ignoreCase = true)
             val rest = afterScheme.substring(authority.length)
             val path = if (rest.startsWith("/")) normalizePath(rest.substringBefore('?').substringBefore('#')) else ""
 
@@ -55,7 +68,7 @@ internal class WebAddress private constructor(
             }
             // Some Unicode characters map to plain ASCII during IDN conversion, including alternate dots.
             val mappedToAscii = rawHost.any { it.code > 127 } && ascii?.split('.')?.none { it.startsWith("xn--") } == true
-            val obscured = changedAuthority || '%' in rawHost || mappedToAscii
+            val obscured = !STANDARD_START.containsMatchIn(url) || changedAuthority || '%' in rawHost || mappedToAscii
             return WebAddress(ascii, ascii != null && (bracketed || endsInNumber(ascii)), path, hasUserInfo, obscured, usesHttp)
         }
 
@@ -88,7 +101,7 @@ internal class WebAddress private constructor(
         }
 
         private fun toAscii(host: String): String? {
-            if (host.isEmpty()) return null
+            if (host.isEmpty() || host.any { it in IDNA_DEVIATIONS }) return null
             val ascii = try {
                 IDN.toASCII(host, IDN.USE_STD3_ASCII_RULES).lowercase()
             } catch (e: IllegalArgumentException) {

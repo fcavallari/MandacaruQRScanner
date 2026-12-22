@@ -6,12 +6,18 @@ import com.mandacaru.qrscanner.core.WebAddress
 
 internal object KnownTypeRules {
 
+    /** Anything else is text, which the screen would say as the app's own sentence. */
+    private val PHONE_NUMBER = Regex("^[0-9+*#(). -]{1,30}$")
+
     fun match(text: String): QrContent? = when {
         WebAddress.isWebAddress(text) -> QrContent.Link(text)
         text.startsWith("WIFI:", ignoreCase = true) -> wifi(text)
-        text.startsWith("tel:", ignoreCase = true) -> QrContent.Phone(text.substring(4))
-        text.startsWith("smsto:", ignoreCase = true) -> smsTo(text.substring(6))
-        text.startsWith("sms:", ignoreCase = true) -> sms(text.substring(4))
+        text.startsWith("tel:", ignoreCase = true) ->
+            QrContent.Phone(text.substring(4)).takeIf { PHONE_NUMBER.matches(it.number) }
+        text.startsWith("smsto:", ignoreCase = true) ->
+            smsTo(text.substring(6)).takeIf { PHONE_NUMBER.matches(it.number) }
+        text.startsWith("sms:", ignoreCase = true) ->
+            sms(text.substring(4)).takeIf { PHONE_NUMBER.matches(it.number) }
         text.startsWith("BEGIN:VCARD", ignoreCase = true) -> vCard(text)
         text.startsWith("MECARD:", ignoreCase = true) -> meCard(text.substring(7))
         isPix(text) -> QrContent.Pix(text)

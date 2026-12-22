@@ -66,6 +66,47 @@ class HistoryTest {
     }
 
     @Test
+    fun otherAppKeepsOnlyItsSchemeNotTheSecretInIt() {
+        store.add(entry("otpauth://totp/Banco:fulano?secret=JBSWY3DPEHPK3PXP&issuer=Banco"))
+        assertEquals("otpauth:", store.load().single().content)
+        assertFalse(store.file.readText().contains("JBSWY3DPEHPK3PXP"))
+    }
+
+    @Test
+    fun secretSavedByAnOlderVersionIsCutOnLoadAndGoneAfterTheNextSave() {
+        store.file.writeText(
+            """[{"timestampMillis":1,"kind":"OTHER_APP","content":"otpauth://totp/Banco?secret=JBSWY3DPEHPK3PXP","id":"a"}]""",
+        )
+        assertEquals("otpauth:", store.load().single().content)
+
+        store.add(entry("texto"))
+        assertEquals(listOf("texto", "otpauth:"), store.load().map { it.content })
+        assertFalse(store.file.readText().contains("JBSWY3DPEHPK3PXP"))
+    }
+
+    @Test
+    fun entriesWithAFindingOrForAnotherAppAreMarkedWithAWarning() {
+        assertTrue(entry("http://exemplo.com").hasWarning)
+        assertTrue(entry("otpauth://totp/Banco?secret=JBSWY3DPEHPK3PXP").hasWarning)
+        assertFalse(entry("https://exemplo.com").hasWarning)
+        assertFalse(entry("texto").hasWarning)
+    }
+
+    @Test
+    fun unknownEntryIsSkippedAndTheOthersKept() {
+        store.file.writeText(
+            """[{"timestampMillis":2,"kind":"FUTURE_KIND","content":"novo"},""" +
+                """{"timestampMillis":1,"kind":"LINK","content":"https://example.com","id":"a"}]""",
+        )
+        val link = HistoryEntry(timestampMillis = 1, kind = ContentKind.LINK, content = "https://example.com", id = "a")
+        assertEquals(listOf(link), store.load())
+
+        val added = entry("https://novo.example", at = 3)
+        store.add(added)
+        assertEquals(listOf(added, link), store.load())
+    }
+
+    @Test
     fun clearRemovesEverything() {
         store.add(entry("https://exemplo.com"))
         store.clear()

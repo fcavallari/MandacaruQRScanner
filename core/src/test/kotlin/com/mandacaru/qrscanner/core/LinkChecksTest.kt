@@ -11,6 +11,7 @@ import com.mandacaru.qrscanner.core.LinkFinding.UNVERIFIED_ADDRESS
 import com.mandacaru.qrscanner.core.LinkFinding.USER_INFO
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 class LinkChecksTest {
 
@@ -26,6 +27,44 @@ class LinkChecksTest {
         assertEquals(setOf(SHORTENER), check("https://qrco.de/abc"))
         assertEquals(setOf(SHORTENER), check("https://sub.bit.ly/x"))
         assertEquals(setOf(SHORTENER), check("HTTPS://BIT.LY/x"))
+        val others = listOf("t.co", "tiny.cc", "ow.ly", "rb.gy", "shorturl.at", "encurtador.com.br", "abre.ai")
+        for (host in others) assertEquals(setOf(SHORTENER), check("https://$host/x"), host)
+    }
+
+    @Test
+    fun addressWithoutTheStandardStartIsObscuredAndStillChecked() {
+        for (url in listOf("https:/c0rreios.test/boleto.apk", """https:\\c0rreios.test\boleto.apk""")) {
+            val result = ScanResult.of(url)
+            assertEquals("c0rreios.test", result.linkHost, url)
+            assertEquals(setOf(DOMAIN_LOOKALIKE, APK, OBSCURED_ADDRESS), result.findings.toSet(), url)
+        }
+        assertEquals(setOf(IP_HOST, UNENCRYPTED_HTTP, OBSCURED_ADDRESS), ScanResult.of("http:/192.0.2.1/x").findings.toSet())
+        val obscured = listOf(
+            "https:exemplo.com", "https:///exemplo.com", """https://\exemplo.com""", "ht\ttps://exemplo.com",
+        )
+        for (url in obscured) assertEquals(setOf(OBSCURED_ADDRESS), check(url), url)
+        // A browser takes the first word after the slashes as the host, however many slashes there are.
+        assertEquals("caminho", ScanResult.of("https:///caminho").linkHost)
+        assertEquals(emptySet(), check("HtTpS://exemplo.com"))
+    }
+
+    @Test
+    fun bareWebAddressGetsTheUsualFindings() {
+        assertEquals(listOf(DOMAIN_LOOKALIKE), ScanResult.of("www.c0rreios-rastreio.test/pacote").findings)
+        assertEquals(listOf(SHORTENER), ScanResult.of("bit.ly/abc").findings)
+    }
+
+    // java.net.IDN would turn these into a different host from the one a browser opens.
+    @Test
+    fun hostsThatBrowsersEncodeDifferentlyAreUnverified() {
+        val hosts = listOf(
+            "straße.test", "stra%C3%9Fe.test", "STRAẞE.test", "οδός.test", "ex\u200Cemplo.test", "ex\u200Demplo.test",
+        )
+        for (host in hosts) {
+            val result = ScanResult.of("https://$host/")
+            assertEquals(listOf(UNVERIFIED_ADDRESS), result.findings, host)
+            assertNull(result.linkHost, host)
+        }
     }
 
     @Test
@@ -49,7 +88,7 @@ class LinkChecksTest {
     fun unverifiableAddress() {
         assertEquals(setOf(UNVERIFIED_ADDRESS), check("https://exa mple.com/"))
         assertEquals(setOf(UNVERIFIED_ADDRESS), check("http://"))
-        assertEquals(setOf(UNVERIFIED_ADDRESS), check("https:///caminho"))
+        assertEquals(setOf(UNVERIFIED_ADDRESS), check("https:///"))
         assertEquals(setOf(UNVERIFIED_ADDRESS), check("https://[not-ip]/"))
         assertEquals(setOf(UNVERIFIED_ADDRESS), check("https://[2001:db8::1]x/"))
         assertEquals(setOf(UNVERIFIED_ADDRESS), check("https://[2001:db8::1/"))

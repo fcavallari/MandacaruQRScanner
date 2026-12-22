@@ -47,6 +47,9 @@ sealed interface QrContent {
     data class Pix(val payload: String) : QrContent {
         override val kind get() = ContentKind.PIX
         val code: PixCode? by lazy { PixCode.parse(payload) }
+
+        /** A check code that does not match, or a finding on the provider address. An unreadable code has its own sentence. */
+        val hasWarning: Boolean get() = code?.let { !it.crcValid || it.providerFindings.isNotEmpty() } == true
     }
 
     data class OtherApp(val scheme: String, val uri: String) : QrContent {

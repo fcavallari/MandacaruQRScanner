@@ -6,7 +6,7 @@ Leitor de QR code para Android que mostra o que o código faz antes de qualquer 
 - **Checagens rápidas de link, sem internet.** O app destaca o domínio e avisa sobre nomes parecidos com os de serviços brasileiros, caracteres internacionais ou codificados, texto antes do `@`, HTTP, encurtadores, endereços numéricos e links de instaladores. Com um alerta, abrir fica como ação secundária. [Veja a pesquisa e a cobertura](docs/security/qr-phishing-br.md).
 - **Uma frase para cada tipo de código.** Wi-Fi, ligação, SMS, contato, Pix, criptomoeda e códigos que abririam outro app.
 - **Pix lido no celular.** O app mostra o que o código diz (recebedor, cidade, valor e chave), confere o CRC e aplica as checagens locais ao endereço informado em cobranças dinâmicas. Antes de pagar, confira o recebedor e o valor no app do banco.
-- **Histórico só no celular.** Nunca guarda o conteúdo de QR de login ou vinculação, nem senhas de Wi-Fi.
+- **Histórico só no celular.** Nunca guarda o conteúdo de QR de login ou vinculação, nem senhas de Wi-Fi. De um código que abriria outro app, guarda só o tipo (como `otpauth:`).
 - **Checar no Mandacaru, para convidados.** Na tela de um link, quem entrou com uma conta Google convidada pode pedir que o Mandacaru Scanner abra a página e diga o que viu.
 
 A classificação continua toda no aparelho, sem internet e sem conta.
