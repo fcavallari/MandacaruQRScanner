@@ -94,6 +94,8 @@ Para gerar o pacote assinado, rode o workflow de release à mão com `play_bundl
 gh workflow run release.yml --ref main -f play_bundle=true
 ```
 
+A política fica em [docs/politica-de-privacidade.md](docs/politica-de-privacidade.md). O valor da variável é o endereço dessa página no GitHub: `https://github.com/fcavallari/MandacaruQRScanner/blob/main/docs/politica-de-privacidade.md`.
+
 O envio ao Play Console é manual. O pacote ainda declara as permissões de internet e de estado da rede, que só a checagem no Mandacaru usa.
 
 ## Licença
