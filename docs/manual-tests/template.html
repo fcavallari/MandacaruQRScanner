@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mandacaru QR: códigos de teste</title>
+<style>
+  :root {
+    --sand: #FAF4EA; --sand-2: #F2E8D9; --line: #D8C8B4; --clay: #6E3B22; --clay-dark: #3A1D0D;
+    --text: #231A13; --text-2: #51453A; --sun: #FFDF94; --sun-text: #2B1C00;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--sand); color: var(--text);
+    font: 16px/1.45 -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+  .page { display: grid; grid-template-columns: 320px 1fr; min-height: 100vh; }
+  nav {
+    border-right: 1px solid var(--line); padding: 20px 12px 40px; overflow-y: auto; max-height: 100vh;
+    position: sticky; top: 0;
+  }
+  nav h1 { font: bold 20px/1.2 Georgia, "Times New Roman", serif; margin: 0 8px 4px; color: var(--clay-dark); }
+  nav p { margin: 0 8px 12px; font-size: 13px; color: var(--text-2); }
+  nav h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-2); margin: 18px 8px 6px; }
+  nav button {
+    display: flex; gap: 8px; align-items: baseline; width: 100%; text-align: left; border: 0; background: none;
+    padding: 6px 8px; border-radius: 8px; font: inherit; font-size: 14px; color: inherit; cursor: pointer;
+  }
+  nav button:hover { background: var(--sand-2); }
+  nav button[aria-current="true"] { background: var(--clay); color: #fff; }
+  nav button .mark { flex: none; width: 1.2em; text-align: center; font-weight: bold; }
+  .since {
+    font-size: 11px; font-weight: bold; background: var(--sun); color: var(--sun-text); border-radius: 999px;
+    padding: 1px 7px; white-space: nowrap;
+  }
+  main { padding: 28px 36px 60px; max-width: 980px; }
+  .top {
+    display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 8px;
+    color: var(--text-2); font-size: 14px;
+  }
+  .top button, .result button {
+    font: inherit; border: 1px solid var(--line); background: #fff; color: var(--text);
+    border-radius: 8px; padding: 6px 14px; cursor: pointer;
+  }
+  main h2 { font: bold 28px/1.2 Georgia, "Times New Roman", serif; margin: 0 0 16px; color: var(--clay-dark); }
+  .case { display: grid; grid-template-columns: minmax(260px, 420px) 1fr; gap: 32px; align-items: start; }
+  .qr { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 8px; }
+  .qr img { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+  h3 { font-size: 14px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-2); margin: 0 0 8px; }
+  ul { margin: 0 0 20px; padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  pre {
+    margin: 0 0 20px; padding: 10px 12px; background: var(--sand-2); border: 1px solid var(--line); border-radius: 8px;
+    font: 13px/1.4 ui-monospace, Menlo, monospace; white-space: pre-wrap; word-break: break-all;
+  }
+  .result { display: flex; gap: 8px; flex-wrap: wrap; }
+  .result button[aria-pressed="true"] { background: var(--clay); border-color: var(--clay); color: #fff; }
+  .note { margin-top: 28px; font-size: 13px; color: var(--text-2); border-top: 1px solid var(--line); padding-top: 12px; }
+  @media (max-width: 860px) {
+    .page { grid-template-columns: 1fr; }
+    nav { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--line); }
+    .case { grid-template-columns: 1fr; }
+    main { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <nav aria-label="Códigos de teste">
+    <h1>Mandacaru QR</h1>
+    <p>Códigos de teste. Um por vez na tela, para o leitor não pegar o vizinho. A etiqueta com um número marca a versão em que o comportamento mudou.</p>
+    <div id="list"></div>
+  </nav>
+  <main>
+    <div class="top">
+      <span id="position"></span>
+      <span>
+        <button type="button" id="previous">← Anterior</button>
+        <button type="button" id="next">Próximo →</button>
+      </span>
+    </div>
+    <h2 id="title"></h2>
+    <div class="case">
+      <div class="qr"><img id="image" alt=""></div>
+      <div>
+        <h3>O que o app deve mostrar</h3>
+        <ul id="expected"></ul>
+        <h3>Conteúdo do código</h3>
+        <pre id="content"></pre>
+        <h3>Resultado no celular</h3>
+        <div class="result">
+          <button type="button" data-value="ok" aria-pressed="false">✓ Como esperado</button>
+          <button type="button" data-value="failed" aria-pressed="false">✗ Diferente</button>
+        </div>
+      </div>
+    </div>
+    <p class="note">
+      Os códigos foram escritos para teste: os tokens de login são inventados, e os domínios terminados em .example e
+      .test não existem na internet. Alguns códigos usam endereços reais (gov.br, bancodobrasil.com.br, discord.com,
+      wa.me e bit.ly), porque o teste depende deles. Os telefones, o endereço de bitcoin e as chaves Pix são exemplos,
+      mas podem pertencer a alguém: não ligue, não envie mensagem, não transfira e não pague.
+      As marcações de resultado valem só enquanto a página está aberta. As setas do teclado trocam de código.
+    </p>
+  </main>
+</div>
+<script>
+// Filled in by generate.swift from cases.json, with each QR image as base64 PNG.
+const CASES = /*__CASES__*/[];
+const marks = {};
+let current = 0;
+
+const list = document.getElementById('list');
+let group = null;
+CASES.forEach((testCase, index) => {
+  if (testCase.group !== group) {
+    group = testCase.group;
+    const heading = document.createElement('h2');
+    heading.textContent = group;
+    list.appendChild(heading);
+  }
+  const button = document.createElement('button');
+  button.type = 'button';
+  const mark = document.createElement('span');
+  mark.className = 'mark';
+  const name = document.createElement('span');
+  name.textContent = testCase.title;
+  button.append(mark, name);
+  if (testCase.since) {
+    const since = document.createElement('span');
+    since.className = 'since';
+    since.textContent = testCase.since;
+    button.appendChild(since);
+  }
+  button.addEventListener('click', () => show(index));
+  list.appendChild(button);
+});
+
+function show(index) {
+  current = (index + CASES.length) % CASES.length;
+  const testCase = CASES[current];
+  document.getElementById('position').textContent = testCase.group + ' · ' + (current + 1) + ' de ' + CASES.length;
+  document.getElementById('title').textContent = testCase.title;
+  const image = document.getElementById('image');
+  image.src = 'data:image/png;base64,' + testCase.png;
+  image.alt = 'QR code de teste: ' + testCase.title;
+  document.getElementById('expected').replaceChildren(...testCase.expect.map(text => {
+    const item = document.createElement('li');
+    item.textContent = text;
+    return item;
+  }));
+  document.getElementById('content').textContent = testCase.payload;
+  list.querySelectorAll('button').forEach((button, n) => {
+    button.setAttribute('aria-current', n === current ? 'true' : 'false');
+    if (n === current) button.scrollIntoView({ block: 'nearest' });
+  });
+  paint();
+}
+
+function paint() {
+  const value = marks[CASES[current].id];
+  document.querySelectorAll('.result button').forEach(button => {
+    button.setAttribute('aria-pressed', button.dataset.value === value ? 'true' : 'false');
+  });
+  list.querySelectorAll('button').forEach((button, n) => {
+    const mark = marks[CASES[n].id];
+    button.querySelector('.mark').textContent = mark === 'ok' ? '✓' : mark === 'failed' ? '✗' : '';
+  });
+}
+
+document.querySelectorAll('.result button').forEach(button => {
+  button.addEventListener('click', () => {
+    const id = CASES[current].id;
+    marks[id] = marks[id] === button.dataset.value ? undefined : button.dataset.value;
+    paint();
+  });
+});
+document.getElementById('previous').addEventListener('click', () => show(current - 1));
+document.getElementById('next').addEventListener('click', () => show(current + 1));
+document.addEventListener('keydown', event => {
+  if (event.key === 'ArrowRight' || event.key === 'ArrowDown') { event.preventDefault(); show(current + 1); }
+  if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') { event.preventDefault(); show(current - 1); }
+});
+show(0);
+</script>
+</body>
+</html>
