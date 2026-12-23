@@ -17,6 +17,8 @@ object Classifier {
         AccountLinkRules.match(text)?.let { return QrContent.AccountLink(it) }
         KnownTypeRules.match(text)?.let { return it }
         if (URI_LIKE.matches(text)) return QrContent.OtherApp(text.substringBefore(':').lowercase(), text)
+        // Classified again from the start, so it goes through the login barrier like any web address.
+        if (WebAddress.isBareWebAddress(text)) return classify("https://$text")
         return QrContent.PlainText(text)
     }
 }

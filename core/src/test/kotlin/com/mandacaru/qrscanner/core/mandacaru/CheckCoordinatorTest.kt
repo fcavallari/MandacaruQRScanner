@@ -213,6 +213,66 @@ class CheckCoordinatorTest {
     }
 
     @Test
+    fun aScanThatStaysPendingIsGivenUpAfterTenMinutes() = runTest {
+        val id = link()
+        gate.reply(202, FakeTransport.queued("s1"))
+        repeat(200) { gate.reply(200, FakeTransport.running("s1")) }
+        val coordinator = coordinator()
+
+        coordinator.submit(id, "https://exemplo.com/promo")
+        runCurrent()
+        advanceSeconds(599)
+        assertIs<CheckState.Waiting>(coordinator.states.value[id])
+
+        advanceSeconds(1)
+        assertNull(coordinator.states.value[id])
+        assertEquals(CheckStatus.PENDING, check(id)?.status)
+
+        advanceSeconds(3600)
+        assertEquals(595_000L, sentAt.last())
+        assertEquals(120, gate.requests.size)
+    }
+
+    @Test
+    fun aGivenUpCheckIsFollowedAgainWhenResumed() = runTest {
+        val id = link()
+        gate.reply(202, FakeTransport.queued("s1"))
+        // One every five seconds until the follow-up gives up.
+        repeat(119) { gate.reply(200, FakeTransport.running("s1")) }
+        gate.reply(200, FakeTransport.completed("s1"))
+        val coordinator = coordinator()
+        coordinator.submit(id, "https://exemplo.com/promo")
+        runCurrent()
+        advanceSeconds(3600)
+        assertEquals(CheckStatus.PENDING, check(id)?.status)
+
+        coordinator.resumePending()
+        runCurrent()
+
+        assertIs<CheckState.Done>(coordinator.states.value[id])
+        assertEquals(CheckStatus.DONE, check(id)?.status)
+        assertEquals(1, gate.requests.count { it.method == "POST" })
+    }
+
+    @Test
+    fun aLongWaitFromTheGateIsCutToFiveMinutes() = runTest {
+        val id = link()
+        val tooMany = """{"detail": "rate_limited", "retry_after": 86400}"""
+        gate.reply(202, FakeTransport.queued("s1"))
+            .reply(429, tooMany, mapOf("Retry-After" to "86400"))
+            .reply(429, tooMany, mapOf("Retry-After" to "86400"))
+        val coordinator = coordinator()
+
+        coordinator.submit(id, "https://exemplo.com/promo")
+        runCurrent()
+        advanceSeconds(600)
+
+        assertEquals(listOf(0L, 5_000L, 305_000L), sentAt)
+        // The second wait would end after the ten minutes; the follow-up does not sit it out.
+        assertNull(coordinator.states.value[id])
+    }
+
+    @Test
     fun twoConnectionErrorsThenAResult() = runTest {
         val id = link()
         gate.reply(202, FakeTransport.queued("s1")).failConnection().failConnection()

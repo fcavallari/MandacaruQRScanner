@@ -20,6 +20,7 @@ enum class LinkFinding {
 object LinkChecks {
     private val SHORTENERS = setOf(
         "qrco.de", "me-qr.com", "qrs.ly", "bit.ly", "tinyurl.com", "cutt.ly", "is.gd", "t.ly", "rebrand.ly",
+        "t.co", "tiny.cc", "ow.ly", "rb.gy", "shorturl.at", "encurtador.com.br", "abre.ai",
     )
 
     fun check(url: String): List<LinkFinding> = check(WebAddress.parse(url))

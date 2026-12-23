@@ -172,6 +172,13 @@ class PixCodeTest {
     }
 
     @Test
+    fun alphanumericCnpjIsRecognizedAndShownByPosition() {
+        val code = assertNotNull(PixCode.parse(staticPix(key = "12ABC34501DE35")))
+        assertEquals(PixKeyType.CNPJ, code.keyType)
+        assertEquals("12.ABC.345/01DE-35", code.shownKey)
+    }
+
+    @Test
     fun descriptionIsRead() {
         assertEquals("Mesa 4", PixCode.parse(staticPix(description = "Mesa 4"))?.description)
     }
@@ -204,7 +211,7 @@ class PixCodeTest {
         assertEquals("pix.example.com", host("https://pix.example.com/qr/v2/abc"))
         assertEquals("pix.example.com", host("https://banco.com.br@pix.example.com:8443/qr"))
         assertEquals("pix.example.com", host("pix.example.com?id=1"))
-        assertNull(host("https:///qr"))
+        assertNull(host("https://"))
     }
 
     @Test
@@ -231,5 +238,36 @@ class PixCodeTest {
     fun historyFallsBackToThePayloadWhenItCannotBeRead() {
         val raw = "000201 br.gov.bcb.pix lixo"
         assertEquals(raw, HistoryEntry.from(ScanResult.of(raw), 0L).content)
+    }
+
+    // --- Warnings ---
+
+    @Test
+    fun validStaticPixHasNoWarning() {
+        val result = ScanResult.of(PixSample.STATIC)
+        assertFalse(result.hasWarning)
+        assertFalse(HistoryEntry.from(result, 0L).warning)
+    }
+
+    @Test
+    fun wrongCrcIsAWarningButCopyStaysPrimary() {
+        val tampered = PixSample.STATIC.replace("Fulano de Tal", "Fulano de Tel")
+        val result = ScanResult.of(tampered)
+        assertTrue(result.hasWarning)
+        assertEquals(Action.COPY, result.primary)
+        assertTrue(HistoryEntry.from(result, 0L).warning)
+    }
+
+    @Test
+    fun dynamicPixWithAWarningProviderAddressIsAWarning() {
+        val payload = withCrc(
+            tlv("00", "01") +
+                tlv("26", tlv("00", "br.gov.bcb.pix") + tlv("25", "taxascorreios.test/qr")) +
+                tlv("52", "0000") + tlv("53", "986") + tlv("58", "BR") +
+                tlv("59", "LOJA EXEMPLO") + tlv("60", "SAO PAULO") + tlv("62", tlv("05", "***")),
+        )
+        val result = ScanResult.of(payload)
+        assertTrue(result.hasWarning)
+        assertTrue(HistoryEntry.from(result, 0L).warning)
     }
 }

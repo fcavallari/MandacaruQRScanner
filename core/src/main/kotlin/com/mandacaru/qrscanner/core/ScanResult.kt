@@ -22,7 +22,7 @@ data class ScanResult(
 ) {
     val hasWarning: Boolean
         get() = content is QrContent.AccountLink || content is QrContent.OtherApp || findings.isNotEmpty() ||
-            remoteVerdict?.isWarning == true
+            remoteVerdict?.isWarning == true || (content as? QrContent.Pix)?.hasWarning == true
 
     /** This result with Mandacaru's verdict counted as one more signal when choosing the main action. */
     fun withRemote(verdict: RemoteVerdict): ScanResult {

@@ -7,17 +7,29 @@ internal object BrazilianDomainRules {
     private val references = listOf(
         Reference(setOf("correios.com.br"), "correios"),
         Reference(setOf("gov.br"), "govbr", "receitafederal", "detran"),
-        Reference(setOf("bb.com.br"), "bancodobrasil"),
+        Reference(setOf("bb.com.br", "bancodobrasil.com.br"), "bancodobrasil"),
         Reference(setOf("caixa.gov.br"), "caixatem", "caixaeconomica", "caixaeconomicafederal"),
         Reference(setOf("itau.com.br"), "itau"),
         Reference(setOf("bradesco.com.br", "banco.bradesco"), "bradesco"),
-        Reference(setOf("nubank.com.br"), "nubank"),
+        Reference(setOf("nubank.com.br", "nu.com.br", "nubank.com"), "nubank"),
         Reference(setOf("santander.com.br", "santander.com", "santandernetibe.com.br"), "santander"),
-        Reference(setOf("mercadopago.com.br", "mercadopago.com", "mercadolivre.com.br"), "mercadopago", "mercadolivre"),
+        Reference(
+            setOf(
+                "mercadopago.com.br", "mercadopago.com",
+                "mercadolivre.com.br", "mercadolivre.com", "mercadolibre.com",
+            ),
+            "mercadopago", "mercadolivre",
+        ),
+        Reference(
+            setOf("pagbank.com.br", "pagbank.com", "pagseguro.com.br", "pagseguro.com", "pagseguro.uol.com.br"),
+            "pagbank", "pagseguro",
+        ),
+        Reference(setOf("picpay.com", "picpay.com.br"), "picpay"),
     )
 
     private val qualifiers = listOf(
         "atendimento", "pagamentos", "pagamento", "rastreio", "suporte", "acesso", "login", "taxas", "taxa",
+        "br", "meu", "minha", "app", "oficial",
     )
     private val ambiguousWords = setOf("correio", "correias")
 
@@ -29,7 +41,7 @@ internal object BrazilianDomainRules {
         // imitation hint, so we don't need to guess which labels form the registrable domain.
         val candidates = labels.dropLast(1).flatMap { label ->
             if (label.startsWith("xn--")) emptyList() else nameCandidates(label)
-        }.toSet()
+        }.flatMap { listOf(it, it.replace("rn", "m")) }.toSet()
 
         return references.any { reference ->
             val underReference = reference.domains.any { host == it || host.endsWith(".$it") }

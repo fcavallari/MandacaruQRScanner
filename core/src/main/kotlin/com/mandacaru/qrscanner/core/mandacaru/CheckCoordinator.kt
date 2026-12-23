@@ -170,10 +170,11 @@ class CheckCoordinator(
     ) {
         var wait = firstWaitSeconds
         var connectionFailures = 0
+        val giveUpAt = clock() + MAX_FOLLOW_MILLIS
         while (true) {
-            delay(wait * 1000L)
-            // Another account signed in meanwhile: the check waits, pending, for its own.
-            if (!owns(owner, currentAccount())) {
+            delay(minOf(wait * 1000L, giveUpAt - clock()))
+            // Taking too long, or another account signed in meanwhile: the check waits, pending.
+            if (clock() >= giveUpAt || !owns(owner, currentAccount())) {
                 mutableStates.update { it - entryId }
                 return
             }
@@ -235,9 +236,11 @@ class CheckCoordinator(
      * At least one second: a zero wait would poll in a loop that nothing can cancel, since
      * calls on the wire are never cut.
      */
-    private fun fromGate(seconds: Int) = seconds.coerceAtLeast(1)
+    private fun fromGate(seconds: Int) = seconds.coerceIn(1, MAX_GATE_WAIT_SECONDS)
 
     private companion object {
         const val MAX_CONNECTION_FAILURES = 3
+        const val MAX_GATE_WAIT_SECONDS = 300
+        const val MAX_FOLLOW_MILLIS = 10 * 60 * 1000L
     }
 }

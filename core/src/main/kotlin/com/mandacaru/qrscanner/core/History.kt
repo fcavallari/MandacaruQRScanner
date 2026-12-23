@@ -3,6 +3,9 @@ package com.mandacaru.qrscanner.core
 import com.mandacaru.qrscanner.core.mandacaru.RemoteResult
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.decodeFromJsonElement
+import kotlinx.serialization.json.jsonArray
 import java.io.File
 import java.util.UUID
 
@@ -41,7 +44,12 @@ data class HistoryEntry(
     val id: String? = null,
     /** Only ever set on links. */
     val check: MandacaruCheck? = null,
+    /** A warning that [findings] cannot carry, such as a Pix whose check code does not match. */
+    val warning: Boolean = false,
 ) {
+    /** What the history marks as "with a warning". The barrier is not counted: its kind already says it was blocked. */
+    val hasWarning: Boolean get() = warning || findings.isNotEmpty() || kind == ContentKind.OTHER_APP
+
     companion object {
         fun from(result: ScanResult, timestampMillis: Long): HistoryEntry {
             val content = result.content
@@ -52,6 +60,7 @@ data class HistoryEntry(
                 findings = result.findings,
                 content = summary(content),
                 id = UUID.randomUUID().toString(),
+                warning = (content as? QrContent.Pix)?.hasWarning == true,
             )
         }
 
@@ -68,7 +77,8 @@ data class HistoryEntry(
                 ?.let { listOfNotNull(it.receiverName, it.amountBrl ?: it.amount).joinToString(" · ") }
                 ?.ifEmpty { null }
                 ?: content.payload
-            is QrContent.OtherApp -> content.uri
+            // Only the scheme: the rest of an "opens another app" code can hold a secret, such as an authenticator key.
+            is QrContent.OtherApp -> "${content.scheme}:"
             is QrContent.PlainText -> content.text
         }
     }
@@ -83,11 +93,20 @@ class HistoryStore(dir: File) {
     fun load(): List<HistoryEntry> {
         if (!file.exists()) return emptyList()
         return try {
-            json.decodeFromString<List<HistoryEntry>>(file.readText())
+            json.parseToJsonElement(file.readText()).jsonArray.mapNotNull(::decodeEntry)
         } catch (e: IllegalArgumentException) {
             // Also covers SerializationException, which extends it: a corrupt file reads as empty.
             emptyList()
         }
+    }
+
+    private fun decodeEntry(element: JsonElement): HistoryEntry? = try {
+        val entry = json.decodeFromJsonElement<HistoryEntry>(element)
+        // Older versions saved the whole text of an "opens another app" code, secret included.
+        if (entry.kind != ContentKind.OTHER_APP) entry
+        else entry.copy(content = entry.content?.substringBefore(':')?.plus(":"))
+    } catch (e: IllegalArgumentException) {
+        null
     }
 
     @Synchronized

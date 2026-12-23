@@ -135,12 +135,13 @@ data class PixCode(
         private val UUID = Regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
         private val PHONE = Regex("^\\+[0-9]{8,15}$")
         private val DIGITS = Regex("^[0-9]+$")
+        private val CNPJ = Regex("^[0-9A-Z]{12}[0-9]{2}$")
 
         private fun keyType(key: String): PixKeyType = when {
             '@' in key -> PixKeyType.EMAIL
             PHONE.matches(key) -> PixKeyType.PHONE
             DIGITS.matches(key) && key.length == 11 -> PixKeyType.CPF
-            DIGITS.matches(key) && key.length == 14 -> PixKeyType.CNPJ
+            CNPJ.matches(key) -> PixKeyType.CNPJ
             UUID.matches(key) -> PixKeyType.RANDOM
             else -> PixKeyType.OTHER
         }
