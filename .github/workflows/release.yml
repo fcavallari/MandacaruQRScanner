@@ -4,8 +4,9 @@ name: Release
 # The release notes come from the annotated tag's message.
 #
 # Running it by hand ("Run workflow", or `gh workflow run release.yml --ref <branch>`) builds
-# the same signed APK from any branch and attaches it to the run as an artifact, so a branch
-# can be tried on a phone before it merges. A manual run publishes no release.
+# the signed APK from the selected branch and attaches it to the run. Select play_bundle to also
+# build the local-only Play bundle using the PLAY_PRIVACY_POLICY_URL repository variable.
+# A manual run publishes no release.
 #
 # Needs three repository secrets:
 #   RELEASE_KEYSTORE_BASE64    the release keystore (.jks), base64-encoded
@@ -21,6 +22,11 @@ on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      play_bundle:
+        description: Build the local-only Android App Bundle for Google Play
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -87,6 +93,29 @@ jobs:
           # Branch names can hold "/", which artifact names cannot, so the commit names it.
           name: mandacaru-qr-scanner-${{ github.sha }}
           path: app/build/outputs/apk/release/app-release.apk
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Build signed Play bundle
+        if: github.event_name == 'workflow_dispatch' && inputs.play_bundle
+        env:
+          RELEASE_KEYSTORE: ${{ runner.temp }}/release.jks
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          PLAY_PRIVACY_POLICY_URL: ${{ vars.PLAY_PRIVACY_POLICY_URL }}
+        run: |
+          if [[ "$PLAY_PRIVACY_POLICY_URL" != https://?* ]]; then
+            echo "::error::Set PLAY_PRIVACY_POLICY_URL to the public HTTPS privacy policy"
+            exit 1
+          fi
+          ./gradlew :app:bundleRelease -PmandacaruLocalOnly=true "-PmandacaruPrivacyPolicyUrl=$PLAY_PRIVACY_POLICY_URL"
+
+      - name: Attach the Play bundle to the run
+        if: github.event_name == 'workflow_dispatch' && inputs.play_bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: mandacaru-qr-scanner-play-${{ github.sha }}
+          path: app/build/outputs/bundle/release/app-release.aab
           retention-days: 14
           if-no-files-found: error
 

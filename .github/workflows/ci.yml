@@ -34,6 +34,10 @@ jobs:
       - name: Build release APK
         run: ./gradlew :app:assembleRelease
 
+      # Unsigned too. Only a manual run of the release workflow builds this bundle otherwise.
+      - name: Build Play bundle
+        run: ./gradlew :app:bundleRelease -PmandacaruLocalOnly=true -PmandacaruPrivacyPolicyUrl=https://example.invalid/privacidade
+
       - uses: actions/upload-artifact@v4
         with:
           name: app-debug

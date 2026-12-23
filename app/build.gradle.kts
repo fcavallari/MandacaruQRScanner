@@ -41,10 +41,13 @@ android {
                     .ifEmpty { "https://mandacaru.wafflemakers.xyz" },
             ),
         )
+        val localOnly = providers.gradleProperty("mandacaruLocalOnly").orNull == "true"
+        val privacyPolicyUrl = providers.gradleProperty("mandacaruPrivacyPolicyUrl").orNull.orEmpty()
+        buildConfigField("String", "PLAY_PRIVACY_POLICY_URL", javaString(if (localOnly) privacyPolicyUrl else ""))
         buildConfigField(
             "String",
             "MANDACARU_WEB_CLIENT_ID",
-            javaString(mandacaruSetting("mandacaruWebClientId", "MANDACARU_WEB_CLIENT_ID")),
+            javaString(if (localOnly) "" else mandacaruSetting("mandacaruWebClientId", "MANDACARU_WEB_CLIENT_ID")),
         )
         // Kept as text so an unset value builds; the app reads it as a number or as absent.
         buildConfigField(
