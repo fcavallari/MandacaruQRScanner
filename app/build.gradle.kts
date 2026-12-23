@@ -28,8 +28,8 @@ android {
         applicationId = "com.mandacaru.qrscanner"
         minSdk = 24
         targetSdk = 37
-        versionCode = 4
-        versionName = "0.4.0"
+        versionCode = 5
+        versionName = "0.5.0"
 
         // The Mandacaru check. Without the web client ID it stays off: no button, no account screen.
         // The values change per Google Cloud project, so they never live in the repository.
@@ -41,10 +41,13 @@ android {
                     .ifEmpty { "https://mandacaru.wafflemakers.xyz" },
             ),
         )
+        val localOnly = providers.gradleProperty("mandacaruLocalOnly").orNull == "true"
+        val privacyPolicyUrl = providers.gradleProperty("mandacaruPrivacyPolicyUrl").orNull.orEmpty()
+        buildConfigField("String", "PLAY_PRIVACY_POLICY_URL", javaString(if (localOnly) privacyPolicyUrl else ""))
         buildConfigField(
             "String",
             "MANDACARU_WEB_CLIENT_ID",
-            javaString(mandacaruSetting("mandacaruWebClientId", "MANDACARU_WEB_CLIENT_ID")),
+            javaString(if (localOnly) "" else mandacaruSetting("mandacaruWebClientId", "MANDACARU_WEB_CLIENT_ID")),
         )
         // Kept as text so an unset value builds; the app reads it as a number or as absent.
         buildConfigField(

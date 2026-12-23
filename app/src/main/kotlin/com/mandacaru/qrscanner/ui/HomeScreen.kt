@@ -17,20 +17,25 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.mandacaru.qrscanner.Actions
+import com.mandacaru.qrscanner.BuildConfig
 import com.mandacaru.qrscanner.R
 
 /** [onAccount] is null when the build has no Mandacaru check, and then the entry is hidden. */
 @Composable
 fun HomeScreen(message: String?, onScan: () -> Unit, onHistory: () -> Unit, onAccount: (() -> Unit)? = null) {
+    val context = LocalContext.current
     Scaffold { padding ->
         Column(
             modifier = Modifier
@@ -87,6 +92,12 @@ fun HomeScreen(message: String?, onScan: () -> Unit, onHistory: () -> Unit, onAc
             if (onAccount != null) {
                 OutlinedButton(onClick = onAccount, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                     Text(stringResource(R.string.home_account))
+                }
+            }
+            val privacyPolicyUrl = BuildConfig.PLAY_PRIVACY_POLICY_URL
+            if (privacyPolicyUrl.isNotBlank()) {
+                TextButton(onClick = { Actions.openPage(context, privacyPolicyUrl) }) {
+                    Text(stringResource(R.string.home_privacy_policy))
                 }
             }
         }

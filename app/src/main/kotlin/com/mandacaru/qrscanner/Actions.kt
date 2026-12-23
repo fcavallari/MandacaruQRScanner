@@ -28,6 +28,10 @@ object Actions {
         }
     }
 
+    /** Opens one of the app's own pages, such as the privacy policy, in the browser. */
+    fun openPage(context: Context, url: String) =
+        start(context, Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE))
+
     private fun copyText(content: QrContent): String? = when (content) {
         // Never copied: the content of a login or device-link code is an account token.
         is QrContent.AccountLink -> null

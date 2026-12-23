@@ -46,7 +46,7 @@ O módulo do app entra no build quando há um SDK Android (`ANDROID_HOME` ou `sd
 ./gradlew :app:testDebugUnitTest :app:assembleDebug
 ```
 
-O CI roda os três comandos e guarda o APK de debug como artefato.
+O CI roda os três comandos, monta o APK de release e o pacote da Play sem assinatura, e guarda o APK de debug como artefato.
 
 ## Releases
 
@@ -78,6 +78,25 @@ O login Google só funciona num APK assinado com um certificado registrado no cl
 ```bash
 gh workflow run release.yml --ref <branch>
 ```
+
+## Pacote para a Play Store
+
+O pacote da Play é um Android App Bundle só com as checagens locais. O build ignora o ID do cliente OAuth, então a checagem no Mandacaru e a tela de conta não aparecem, e a tela inicial ganha um link para a política de privacidade.
+
+| Propriedade do Gradle | Para quê |
+|---|---|
+| `mandacaruLocalOnly=true` | Deixa a checagem no Mandacaru de fora, mesmo com `MANDACARU_WEB_CLIENT_ID` definido. |
+| `mandacaruPrivacyPolicyUrl` | Endereço público da política de privacidade. Só vale junto com `mandacaruLocalOnly`. |
+
+Para gerar o pacote assinado, rode o workflow de release à mão com `play_bundle` marcado. Ele lê o endereço da política na variável `PLAY_PRIVACY_POLICY_URL` do repositório (Settings > Variables), assina com a mesma chave do APK e anexa o `.aab` à execução, sem publicar nada:
+
+```bash
+gh workflow run release.yml --ref main -f play_bundle=true
+```
+
+A política fica em [docs/politica-de-privacidade.md](docs/politica-de-privacidade.md). O valor da variável é o endereço dessa página no GitHub: `https://github.com/fcavallari/MandacaruQRScanner/blob/main/docs/politica-de-privacidade.md`.
+
+O envio ao Play Console é manual. O pacote ainda declara as permissões de internet e de estado da rede, que só a checagem no Mandacaru usa.
 
 ## Licença
 

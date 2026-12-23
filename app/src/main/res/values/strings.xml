@@ -7,6 +7,7 @@
     <string name="home_body">O app mostra o que o código faz antes de qualquer coisa acontecer. Nada é aberto sem você escolher.</string>
     <string name="home_scan">Ler QR</string>
     <string name="home_history">Histórico</string>
+    <string name="home_privacy_policy">Política de privacidade</string>
 
     <!-- Leitor -->
     <string name="scanner_failed">Não foi possível abrir o leitor. Verifique se o Google Play services está atualizado e tente de novo.</string>
