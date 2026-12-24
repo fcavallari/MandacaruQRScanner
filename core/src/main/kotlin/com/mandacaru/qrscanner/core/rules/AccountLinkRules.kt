@@ -18,8 +18,9 @@ internal object AccountLinkRules {
     }
 
     private fun matchUri(scheme: String, text: String): AccountApp? = when (scheme) {
-        "tg" -> AccountApp.TELEGRAM.takeIf { firstSegment(text) == "login" }
-        "sgnl" -> AccountApp.SIGNAL.takeIf { firstSegment(text) == "linkdevice" }
+        // Telegram goes by how the address starts, so "loginx" is a login there too.
+        "tg" -> AccountApp.TELEGRAM.takeIf { afterScheme(text).startsWith("login", ignoreCase = true) }
+        "sgnl" -> AccountApp.SIGNAL.takeIf { host(text).equals("linkdevice", ignoreCase = true) }
         "tsdevice" -> AccountApp.SIGNAL
         "http", "https" -> matchWeb(text)
         else -> null
@@ -51,14 +52,24 @@ internal object AccountLinkRules {
                 .filter { it.startsWith("scheme=", ignoreCase = true) }
                 .map { WebAddress.percentDecode(it.substringAfter('=')).lowercase() }
                 .filter { it.isNotEmpty() && it != "intent" }
-                .forEach { scheme -> matchUri(scheme, "$scheme:$data")?.let { return it } }
+                // The decoded value can hold a whole address, not just the name of a scheme.
+                .forEach { scheme -> matchUri(scheme.substringBefore(':'), "$scheme:$data")?.let { return it } }
         }
         return match(data)
     }
 
-    /** The first path segment after "scheme:", ignoring any leading slashes. */
-    private fun firstSegment(text: String): String =
-        text.substringAfter(':').trimStart('/').takeWhile { it !in "/?#" }.lowercase()
+    /** What follows "scheme:", without any leading slashes. */
+    private fun afterScheme(text: String): String = text.substringAfter(':').trimStart('/')
+
+    /**
+     * The host, read the way Android's Uri.getHost does, since that is what picks the app: it ends
+     * at a slash or backslash, and user info, port and percent escapes do not hide it. Compare it
+     * with ignoreCase, as Android does: lowercase() keeps a dotless i apart from "i".
+     */
+    private fun host(text: String): String {
+        val authority = afterScheme(text).takeWhile { it !in "/\\?#" }
+        return WebAddress.percentDecode(authority.substringAfterLast('@').substringBefore(':'))
+    }
 
     private val DISCORD_HOSTS = setOf("discord.com", "ptb.discord.com", "canary.discord.com", "discordapp.com")
 }

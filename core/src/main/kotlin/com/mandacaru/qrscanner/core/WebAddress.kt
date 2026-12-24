@@ -29,7 +29,7 @@ internal class WebAddress private constructor(
         private val SCHEME = Regex("""^https?:[/\\]*""", RegexOption.IGNORE_CASE)
         private val WEB_ADDRESS = Regex("""^https?:\S""", RegexOption.IGNORE_CASE)
         private val STANDARD_START = Regex("""^https?://(?![/\\])""", RegexOption.IGNORE_CASE)
-        private val BARE_HOST = Regex("""^([\p{L}\p{M}\p{Nd}-]+\.)+\p{L}[\p{L}\p{M}\p{Nd}-]*$""")
+        private val BARE_HOST = Regex("""^([\p{L}\p{M}\p{Nd}-]+\.)+\p{L}[\p{L}\p{M}\p{Nd}-]*(:[0-9]+)?$""")
         /** java.net.IDN (IDNA2003) rewrites or drops these, but browsers keep them. */
         private const val IDNA_DEVIATIONS = "\u00DF\u1E9E\u03C2\u200C\u200D"
         private val ASCII_HOST = Regex("^[a-z0-9-]+(\\.[a-z0-9-]+)*\\.?$")

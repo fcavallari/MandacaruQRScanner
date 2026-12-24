@@ -16,9 +16,10 @@ object Classifier {
         val text = raw.trim()
         AccountLinkRules.match(text)?.let { return QrContent.AccountLink(it) }
         KnownTypeRules.match(text)?.let { return it }
-        if (URI_LIKE.matches(text)) return QrContent.OtherApp(text.substringBefore(':').lowercase(), text)
         // Classified again from the start, so it goes through the login barrier like any web address.
+        // Before the URI check, which would read "exemplo.com:443/x" as a scheme named "exemplo.com".
         if (WebAddress.isBareWebAddress(text)) return classify("https://$text")
+        if (URI_LIKE.matches(text)) return QrContent.OtherApp(text.substringBefore(':').lowercase(), text)
         return QrContent.PlainText(text)
     }
 }

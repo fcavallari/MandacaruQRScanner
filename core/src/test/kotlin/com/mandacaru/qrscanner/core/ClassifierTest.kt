@@ -124,6 +124,65 @@ class ClassifierTest {
         assertEquals(AccountApp.DISCORD, barrierApp("intent:/discord.com/ra/abc#Intent;scheme=https;end"))
     }
 
+    // Telegram-Android's LaunchActivity takes any address that starts with tg:login or tg://login
+    // and reads the token from its query, whatever comes in between.
+    @Test
+    fun telegramLoginWithMoreAfterTheNameIsBlocked() {
+        val telegram = listOf(
+            "tg://loginx?token=abc", "tg:loginx?token=abc", "tg://login.x?token=abc", "tg://login@x?token=abc",
+            "tg://login:1?token=abc", "tg://login%20?token=abc", "TG://LOGINX?token=abc",
+            "intent://loginx?token=abc#Intent;scheme=tg;end",
+        )
+        for (raw in telegram) assertEquals(AccountApp.TELEGRAM, barrierApp(raw), raw)
+    }
+
+    // Signal-Android's manifest registers sgnl://linkdevice, and Android's Uri.getHost, which intent
+    // filters match on, drops user info and port, decodes escapes and ends the host at a backslash too.
+    @Test
+    fun signalLinkWithARewrittenHostIsBlocked() {
+        val signal = listOf(
+            "sgnl://linkdevic%65?uuid=x&pub_key=y",
+            "sgnl://%6Cinkdevice?uuid=x&pub_key=y",
+            "sgnl://a@linkdevice?uuid=x&pub_key=y",
+            "sgnl://a@b@linkdevice?uuid=x&pub_key=y",
+            "sgnl://linkdevice:1?uuid=x&pub_key=y",
+            "sgnl://a:b@LINKDEVIC%45:1/?uuid=x&pub_key=y",
+            """sgnl://linkdevice\?uuid=x&pub_key=y""",
+            "intent://a@linkdevic%65:1?uuid=x#Intent;scheme=sgnl;end",
+            // Dotless and dotted i: Android compares hosts ignoring case, and both equal "i" there.
+            "sgnl://l\u0131nkdevice?uuid=x&pub_key=y",
+            "sgnl://l%C4%B1nkdevice?uuid=x&pub_key=y",
+            "sgnl://l\u0130nkdevice?uuid=x&pub_key=y",
+            "intent://l%C4%B0nkdevice?uuid=x#Intent;scheme=sgnl;end",
+        )
+        for (raw in signal) assertEquals(AccountApp.SIGNAL, barrierApp(raw), raw)
+    }
+
+    @Test
+    fun addressHiddenInTheIntentSchemeIsBlocked() {
+        assertEquals(AccountApp.TELEGRAM, barrierApp("intent:x#Intent;scheme=tg%3A%2F%2Flogin%3Ftoken%3Dabc%26x%3D;end"))
+        assertEquals(AccountApp.SIGNAL, barrierApp("intent:x#Intent;scheme=sgnl%3A%2F%2Flinkdevice%3Fuuid%3D;end"))
+    }
+
+    @Test
+    fun accountLinkNamesOutsideTheHostAreNotBlocked() {
+        for (raw in listOf("sgnl://linkdevice@signal.group/x", "sgnl://signal.group/linkdevice", "tg://resolve?domain=a@login")) {
+            assertIs<QrContent.OtherApp>(Classifier.classify(raw), raw)
+        }
+    }
+
+    @Test
+    fun bareWebAddressWithAPortIsReadAsHttps() {
+        assertEquals(AccountApp.DISCORD, barrierApp("discord.com:443/ra/abc"))
+        assertEquals(AccountApp.WHATSAPP, barrierApp("wa.me:443/settings/linked_devices#2@a,b,c,d,1"))
+        for (raw in listOf("www.exemplo.test:8443", "exemplo.test:443/x", "bit.ly:443/abc")) {
+            assertEquals(QrContent.Link("https://$raw"), Classifier.classify(raw), raw)
+        }
+        for (raw in listOf("com.exemplo.app:/oauth", "com.exemplo.app://443/x", "com.exemplo.app:abc/x", "exemplo.test:443")) {
+            assertIs<QrContent.OtherApp>(Classifier.classify(raw), raw)
+        }
+    }
+
     @Test
     fun spaceAfterTheColonIsPlainText() {
         assertIs<QrContent.PlainText>(Classifier.classify("http: muito lento"))
