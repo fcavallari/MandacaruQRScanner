@@ -48,6 +48,12 @@ O módulo do app entra no build quando há um SDK Android (`ANDROID_HOME` ou `sd
 
 O CI roda os três comandos, monta o APK de release e o pacote da Play sem assinatura, e guarda o APK de debug como artefato.
 
+Para testar no celular, abra `docs/manual-tests/qr-codes.html` no navegador do computador e leia os códigos com o app. A página mostra um código por vez e o que o app deve exibir. Os casos ficam em `docs/manual-tests/cases.json`. Depois de mudar um deles, gere a página de novo num Mac com as ferramentas do Xcode:
+
+```bash
+swift docs/manual-tests/generate.swift
+```
+
 ## Releases
 
 Enviar uma tag anotada `v*` publica uma release no GitHub com o APK assinado. A mensagem da tag vira a nota da release, e a tag precisa bater com o `versionName` em `app/build.gradle.kts`:

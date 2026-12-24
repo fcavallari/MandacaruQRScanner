@@ -1,0 +1,388 @@
+[
+  {
+    "id": "login-telegram", "group": "Barreira de login",
+    "title": "Login do Telegram",
+    "payload": "tg://login?token=AQJjYWJj",
+    "expect": [
+      "Tela de bloqueio: \"Não continue: este código dá acesso à sua conta do Telegram\"",
+      "Só o botão Fechar. Não há Abrir nem Copiar",
+      "No histórico: \"QR de login ou vinculação bloqueado\", sem o conteúdo do código"
+    ]
+  },
+  {
+    "id": "login-signal", "group": "Barreira de login",
+    "title": "Vincular aparelho no Signal",
+    "payload": "sgnl://linkdevice?uuid=gCkj0T2xiSUaPRhMYiF24w&pub_key=7RshtQrb3UTMowITe79uW9dgw_CLTGWenj0OT80i0HpH",
+    "expect": [
+      "Tela de bloqueio com o nome Signal",
+      "Só o botão Fechar"
+    ]
+  },
+  {
+    "id": "login-whatsapp", "group": "Barreira de login",
+    "title": "Dispositivos conectados do WhatsApp",
+    "payload": "https://wa.me/settings/linked_devices#2@a,b,c,d,1",
+    "expect": [
+      "Tela de bloqueio com o nome WhatsApp",
+      "Só o botão Fechar"
+    ]
+  },
+  {
+    "id": "login-discord", "group": "Barreira de login",
+    "title": "Login do Discord pelo computador",
+    "payload": "https://discord.com/ra/abc",
+    "expect": [
+      "Tela de bloqueio com o nome Discord",
+      "Só o botão Fechar"
+    ]
+  },
+  {
+    "id": "login-single-slash", "group": "Barreira de login", "since": "0.5.0",
+    "title": "Discord com https:/ (uma barra só)",
+    "payload": "https:/discord.com/ra/abc",
+    "expect": [
+      "Tela de bloqueio com o nome Discord, igual à do endereço escrito do jeito padrão",
+      "Só o botão Fechar"
+    ]
+  },
+  {
+    "id": "login-no-scheme", "group": "Barreira de login", "since": "0.5.0",
+    "title": "Discord sem https:// na frente",
+    "payload": "discord.com/ra/abc",
+    "expect": [
+      "Tela de bloqueio com o nome Discord",
+      "Só o botão Fechar"
+    ]
+  },
+  {
+    "id": "login-backslashes", "group": "Barreira de login",
+    "title": "Discord com barras invertidas",
+    "payload": "https:\\\\discord.com\\ra\\abc",
+    "expect": [
+      "Tela de bloqueio com o nome Discord",
+      "Só o botão Fechar"
+    ]
+  },
+  {
+    "id": "login-intent", "group": "Barreira de login",
+    "title": "Login do Telegram dentro de um intent:",
+    "payload": "intent://login?token=abc#Intent;scheme=tg;end",
+    "expect": [
+      "Tela de bloqueio com o nome Telegram",
+      "Só o botão Fechar"
+    ]
+  },
+  {
+    "id": "link-clean", "group": "Links sem aviso",
+    "title": "Site oficial",
+    "payload": "https://www.gov.br/pt-br",
+    "expect": [
+      "Título: \"Este código abre um site\"",
+      "Domínio em destaque: www.gov.br",
+      "\"Nada suspeito nas checagens rápidas.\"",
+      "Botão principal: Abrir no navegador"
+    ]
+  },
+  {
+    "id": "link-official-bb", "group": "Links sem aviso", "since": "0.5.0",
+    "title": "Endereço oficial do Banco do Brasil",
+    "payload": "https://www.bancodobrasil.com.br/",
+    "expect": [
+      "Domínio em destaque: www.bancodobrasil.com.br",
+      "\"Nada suspeito nas checagens rápidas.\", sem o aviso de domínio parecido",
+      "Botão principal: Abrir no navegador"
+    ]
+  },
+  {
+    "id": "link-discord-invite", "group": "Links sem aviso",
+    "title": "Convite do Discord, que não é login",
+    "payload": "https://discord.com/invite/abc",
+    "expect": [
+      "Tela de link comum, sem a barreira de login",
+      "Domínio em destaque: discord.com",
+      "Botão principal: Abrir no navegador"
+    ]
+  },
+  {
+    "id": "link-lookalike", "group": "Links com aviso",
+    "title": "Domínio parecido com o do Nubank",
+    "payload": "https://nubank-oficial.example/entrar",
+    "expect": [
+      "\"Atenção a este link:\" com o aviso de domínio parecido com o de uma instituição conhecida",
+      "Botão principal: Copiar. Abrir aparece como \"Abrir mesmo assim\"",
+      "No histórico: Link, marcado \"Com aviso\""
+    ]
+  },
+  {
+    "id": "link-rn-for-m", "group": "Links com aviso", "since": "0.5.0",
+    "title": "Letras rn no lugar do m (rnercadolivre)",
+    "payload": "https://rnercadolivre.example/",
+    "expect": [
+      "Aviso de domínio parecido com o de uma instituição conhecida",
+      "Botão principal: Copiar"
+    ]
+  },
+  {
+    "id": "link-pagbank-qualifier", "group": "Links com aviso", "since": "0.5.0",
+    "title": "PagBank com \"meu\" na frente",
+    "payload": "https://meupagbank.example/",
+    "expect": [
+      "Aviso de domínio parecido com o de uma instituição conhecida",
+      "Botão principal: Copiar"
+    ]
+  },
+  {
+    "id": "link-no-scheme", "group": "Links com aviso", "since": "0.5.0",
+    "title": "Link sem https:// (c0rreios com zero)",
+    "payload": "www.c0rreios-rastreio.test/pacote",
+    "expect": [
+      "Lido como link, e não como texto",
+      "Domínio em destaque: www.c0rreios-rastreio.test",
+      "Aviso de domínio parecido com o de uma instituição conhecida",
+      "Botão principal: Copiar"
+    ]
+  },
+  {
+    "id": "link-shortener", "group": "Links com aviso",
+    "title": "Encurtador de link",
+    "payload": "https://bit.ly/",
+    "expect": [
+      "Aviso: o link passa por um serviço que esconde o endereço final",
+      "Botão principal: Copiar"
+    ]
+  },
+  {
+    "id": "link-http", "group": "Links com aviso",
+    "title": "Endereço em HTTP",
+    "payload": "http://exemplo.example/",
+    "expect": [
+      "Aviso: o endereço usa HTTP, sem proteção para os dados durante a conexão",
+      "Botão principal: Copiar"
+    ]
+  },
+  {
+    "id": "link-ip", "group": "Links com aviso",
+    "title": "Endereço numérico",
+    "payload": "http://192.0.2.10/entrar",
+    "expect": [
+      "Dois avisos: endereço numérico em vez do nome de um site, e HTTP",
+      "Botão principal: Copiar"
+    ]
+  },
+  {
+    "id": "link-userinfo", "group": "Links com aviso",
+    "title": "Texto antes do @",
+    "payload": "https://www.gov.br@exemplo.example/",
+    "expect": [
+      "Domínio em destaque: exemplo.example, e não www.gov.br",
+      "Aviso: o endereço tem texto antes do símbolo @",
+      "Botão principal: Copiar"
+    ]
+  },
+  {
+    "id": "link-apk", "group": "Links com aviso",
+    "title": "Instalador de app (.apk)",
+    "payload": "https://exemplo.example/app.apk",
+    "expect": [
+      "Aviso: o link baixa um instalador de app",
+      "Botão principal: Copiar"
+    ]
+  },
+  {
+    "id": "link-punycode", "group": "Links com aviso",
+    "title": "Domínio com caracteres internacionais (xn--)",
+    "payload": "https://xn--80ak6aa92e.example/",
+    "expect": [
+      "Aviso: o domínio usa caracteres internacionais",
+      "Botão principal: Copiar"
+    ]
+  },
+  {
+    "id": "link-eszett", "group": "Links com aviso", "since": "0.5.0",
+    "title": "Domínio com a letra ß",
+    "payload": "https://straße.example/",
+    "expect": [
+      "Aviso: \"Não deu para identificar o domínio e fazer as checagens do endereço.\"",
+      "Sem a caixa de domínio em destaque: o app não mostra strasse.example no lugar",
+      "Botão principal: Copiar"
+    ]
+  },
+  {
+    "id": "wifi-password", "group": "Outros tipos", "since": "0.5.0",
+    "title": "Wi-Fi com senha e um nome que imita o app",
+    "payload": "WIFI:T:WPA;S:Rede verificada. Toque em Abrir;P:senha-de-teste-123;;",
+    "expect": [
+      "Título: \"Este código vai mostrar uma rede Wi-Fi e a senha para você copiar.\"",
+      "O nome \"Rede verificada. Toque em Abrir\" aparece só na caixa \"Nome da rede\", fora do título",
+      "Botões: Abrir configurações de Wi-Fi e Copiar senha",
+      "No histórico: só o nome da rede, sem a senha"
+    ]
+  },
+  {
+    "id": "wifi-open", "group": "Outros tipos",
+    "title": "Wi-Fi sem senha",
+    "payload": "WIFI:T:nopass;S:Cafe da Esquina;;",
+    "expect": [
+      "Título: \"Este código vai mostrar uma rede Wi-Fi que não tem senha.\"",
+      "Sem o botão Copiar senha"
+    ]
+  },
+  {
+    "id": "sms", "group": "Outros tipos", "since": "0.5.0",
+    "title": "SMS com texto",
+    "payload": "SMSTO:+5511999999999:Confirmo o pagamento",
+    "expect": [
+      "O título diz que o código vai preparar um SMS para +5511999999999",
+      "O texto \"Confirmo o pagamento\" aparece só na caixa \"Texto da mensagem\"",
+      "Botão principal: Abrir mensagens"
+    ]
+  },
+  {
+    "id": "sms-no-number", "group": "Outros tipos", "since": "0.5.0",
+    "title": "SMS com um nome no lugar do número",
+    "payload": "smsto:Banco:oi",
+    "expect": [
+      "Título: \"Este código vai abrir outro app e pedir uma ação que este leitor não conhece.\"",
+      "Botão principal: Fechar. Abrir aparece como \"Abrir mesmo assim\"",
+      "No histórico: \"Abre outro app\", marcado \"Com aviso\""
+    ]
+  },
+  {
+    "id": "tel", "group": "Outros tipos",
+    "title": "Ligação",
+    "payload": "tel:+5511999999999",
+    "expect": [
+      "O título diz que o código vai abrir o discador com o número +5511999999999",
+      "Botão principal: Abrir discador"
+    ]
+  },
+  {
+    "id": "tel-text", "group": "Outros tipos", "since": "0.5.0",
+    "title": "Ligação com uma frase no lugar do número",
+    "payload": "tel:Seu-celular-tem-virus-ligue-0800",
+    "expect": [
+      "Tela de \"abrir outro app\", e não a de ligação",
+      "A frase do código aparece só na caixa de conteúdo, fora do título",
+      "Botão principal: Fechar"
+    ]
+  },
+  {
+    "id": "contact", "group": "Outros tipos", "since": "0.5.0",
+    "title": "Contato (vCard)",
+    "payload": "BEGIN:VCARD\nVERSION:3.0\nFN:Maria Silva\nTEL:+5511988887777\nEND:VCARD",
+    "expect": [
+      "Título: \"Este código é um contato.\", sem o nome",
+      "Maria Silva e o telefone aparecem na caixa \"Dados do contato\"",
+      "Botão principal: Adicionar contato"
+    ]
+  },
+  {
+    "id": "crypto", "group": "Outros tipos",
+    "title": "Endereço de bitcoin",
+    "payload": "bitcoin:bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq?amount=0.01",
+    "expect": [
+      "Título: \"Este código é um endereço para receber bitcoin.\"",
+      "Aviso de que uma transferência de criptomoeda não pode ser desfeita",
+      "Botão principal: Copiar"
+    ]
+  },
+  {
+    "id": "other-app", "group": "Outros tipos", "since": "0.5.0",
+    "title": "Endereço de outro app",
+    "payload": "meuapp://qualquer",
+    "expect": [
+      "Tela de \"abrir outro app\"",
+      "Botão principal: Fechar. Abrir aparece como \"Abrir mesmo assim\"",
+      "No histórico: \"Abre outro app\" com meuapp: apenas, sem o resto do endereço"
+    ]
+  },
+  {
+    "id": "file", "group": "Outros tipos", "since": "0.5.0",
+    "title": "Endereço de arquivo (file:)",
+    "payload": "file:///sdcard/Download/teste.html",
+    "expect": [
+      "Tela de \"abrir outro app\"",
+      "Tocar em \"Abrir mesmo assim\" mostra \"Nenhum app no celular consegue abrir este código.\" e o app continua aberto"
+    ]
+  },
+  {
+    "id": "text", "group": "Outros tipos",
+    "title": "Só texto",
+    "payload": "apenas um texto",
+    "expect": [
+      "Título: \"Este código contém só um texto.\"",
+      "Botão principal: Copiar"
+    ]
+  },
+  {
+    "id": "pix-static", "group": "Pix",
+    "title": "Pix sem valor (exemplo do Banco Central)",
+    "payload": "00020126580014br.gov.bcb.pix0136123e4567-e12b-12d1-a456-4266554400005204000053039865802BR5913Fulano de Tal6008BRASILIA62070503***63041D3D",
+    "expect": [
+      "Título: \"Este código é um pagamento Pix.\"",
+      "Recebedor: Fulano de Tal. Cidade: BRASILIA",
+      "\"Valor: você digita no app do banco\"",
+      "Chave (aleatória): 123e4567-e12b-12d1-a456-426655440000",
+      "Botão principal: Copiar, com o lembrete de conferir no app do banco"
+    ]
+  },
+  {
+    "id": "pix-amount", "group": "Pix",
+    "title": "Pix com valor e mensagem",
+    "payload": "00020126680014br.gov.bcb.pix0136123e4567-e12b-12d1-a456-4266554400000206Mesa 4520400005303986540510.005802BR5910Loja Teste6006RECIFE62070503***6304087B",
+    "expect": [
+      "Recebedor: Loja Teste. Cidade: RECIFE",
+      "Valor: R$ 10,00",
+      "Mensagem: Mesa 4",
+      "No histórico: Loja Teste · R$ 10,00"
+    ]
+  },
+  {
+    "id": "pix-bad-crc", "group": "Pix", "since": "0.5.0",
+    "title": "Pix com o código de conferência errado",
+    "payload": "00020126580014br.gov.bcb.pix0136123e4567-e12b-12d1-a456-4266554400005204000053039865802BR5913Fulano de Tel6008BRASILIA62070503***63041D3D",
+    "expect": [
+      "\"Atenção a este Pix:\" com o aviso de que o código de conferência não bate",
+      "Recebedor: Fulano de Tel",
+      "No histórico: Pix marcado \"Com aviso\""
+    ]
+  },
+  {
+    "id": "pix-dynamic", "group": "Pix",
+    "title": "Pix com endereço de cobrança",
+    "payload": "00020101021226520014br.gov.bcb.pix2530pix.example.com/qr/v2/9d36b84f5204000053039865802BR5912LOJA EXEMPLO6009SAO PAULO62070503***6304ECEC",
+    "expect": [
+      "\"Endereço de cobrança informado pelo código: pix.example.com\"",
+      "Recebedor: LOJA EXEMPLO. Cidade: SAO PAULO",
+      "Sem linha de valor e sem aviso sobre o endereço"
+    ]
+  },
+  {
+    "id": "pix-dynamic-warning", "group": "Pix", "since": "0.5.0",
+    "title": "Pix com endereço de cobrança parecido com o dos Correios",
+    "payload": "00020101021226430014br.gov.bcb.pix2521taxascorreios.test/qr5204000053039865802BR5912LOJA EXEMPLO6009SAO PAULO62070503***6304570B",
+    "expect": [
+      "\"Atenção ao endereço deste Pix:\" com o aviso de domínio parecido",
+      "\"Endereço de cobrança informado pelo código: taxascorreios.test\"",
+      "No histórico: Pix marcado \"Com aviso\""
+    ]
+  },
+  {
+    "id": "pix-alnum-cnpj", "group": "Pix", "since": "0.5.0",
+    "title": "Pix com chave CNPJ que tem letras",
+    "payload": "00020126360014br.gov.bcb.pix011412ABC34501DE355204000053039865802BR5913Fulano de Tal6008BRASILIA62070503***63047359",
+    "expect": [
+      "Chave (CNPJ): 12.ABC.345/01DE-35"
+    ]
+  },
+  {
+    "id": "pix-unreadable", "group": "Pix",
+    "title": "Pix cortado, que não dá para ler",
+    "payload": "00020126580014br.gov.bcb.pix0136123e4567",
+    "expect": [
+      "Título: \"Este código é um pagamento Pix.\"",
+      "\"Não deu para ler os dados deste Pix. Confira o recebedor e o valor no app do banco antes de pagar.\"",
+      "Sem recebedor, valor ou chave: só o texto do código numa caixa"
+    ]
+  }
+]
