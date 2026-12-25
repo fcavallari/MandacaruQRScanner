@@ -28,8 +28,8 @@ android {
         applicationId = "com.mandacaru.qrscanner"
         minSdk = 24
         targetSdk = 37
-        versionCode = 5
-        versionName = "0.5.0"
+        versionCode = 6
+        versionName = "0.5.1"
 
         // The Mandacaru check. Without the web client ID it stays off: no button, no account screen.
         // The values change per Google Cloud project, so they never live in the repository.
