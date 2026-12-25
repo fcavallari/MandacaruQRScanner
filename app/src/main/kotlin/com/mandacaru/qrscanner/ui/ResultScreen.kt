@@ -202,7 +202,9 @@ private fun title(content: QrContent): String = when (content) {
 
 @Composable
 private fun details(content: QrContent): List<String> = when (content) {
-    is QrContent.Wifi -> listOf(stringResource(R.string.wifi_how_to))
+    is QrContent.Wifi -> listOf(
+        stringResource(if (content.password != null) R.string.wifi_how_to else R.string.wifi_how_to_without_password),
+    )
     is QrContent.Crypto -> listOf(stringResource(R.string.crypto_warning))
     is QrContent.Contact -> listOf(stringResource(R.string.contact_how_to))
     is QrContent.OtherApp -> listOf(stringResource(R.string.other_app_body))

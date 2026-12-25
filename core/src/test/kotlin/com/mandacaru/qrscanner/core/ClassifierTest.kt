@@ -4,6 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNotEquals
+import kotlin.test.assertNull
 
 class ClassifierTest {
 
@@ -257,6 +258,16 @@ class ClassifierTest {
         assertEquals(QrContent.Sms("+5511999999999", "oi"), Classifier.classify("sms:+5511999999999?body=oi"))
     }
 
+    // An sms: address is a URI, so its text comes percent-encoded; smsto: text is written as is.
+    @Test
+    fun smsBodyIsDecodedOnlyInAnSmsAddress() {
+        assertEquals(
+            QrContent.Sms("+5511999999999", "olá mundo & cia + 100%"),
+            Classifier.classify("sms:+5511999999999?body=ol%C3%A1%20mundo%20%26%20cia%20+%20100%"),
+        )
+        assertEquals(QrContent.Sms("+5511999999999", "100%25"), Classifier.classify("smsto:+5511999999999:100%25"))
+    }
+
     @Test
     fun textInPlaceOfANumberIsNotAPhoneOrAnSms() {
         assertIs<QrContent.OtherApp>(Classifier.classify("tel:Seu-celular-tem-virus-ligue-0800"))
@@ -283,6 +294,35 @@ class ClassifierTest {
         assertEquals(
             QrContent.Contact("Silva,Maria", "+5511988887777", "m@ex.com"),
             Classifier.classify("MECARD:N:Silva,Maria;TEL:+5511988887777;EMAIL:m@ex.com;;"),
+        )
+    }
+
+    private fun vCard(vararg lines: String) =
+        Classifier.classify("BEGIN:VCARD\nVERSION:3.0\n${lines.joinToString("\n")}\nEND:VCARD")
+
+    @Test
+    fun vCardPropertiesInAGroupAreRead() {
+        assertEquals(
+            QrContent.Contact("Maria Silva", "+5511988887777", "m@ex.com"),
+            vCard("item1.FN:Maria Silva", "item2.TEL;TYPE=CELL:+5511988887777", "item3.EMAIL:m@ex.com"),
+        )
+    }
+
+    @Test
+    fun vCardNameWithoutFullNameIsPutInReadingOrder() {
+        fun name(value: String) = assertIs<QrContent.Contact>(vCard("N:$value", "TEL:1")).name
+        assertEquals("Maria Silva", name("Silva;Maria;;;"))
+        assertEquals("Dra. Maria Clara Souza Silva Neta", name("Silva;Maria;Clara,Souza;Dra.;Neta"))
+        assertEquals("Maria Silva; Filhos", name("Silva\\; Filhos;Maria"))
+        assertEquals("Maria Silva", name("Maria Silva"))
+        assertNull(name(";;;;"))
+    }
+
+    @Test
+    fun vCardFullNameWinsAndIsUnescaped() {
+        assertEquals(
+            QrContent.Contact("Silva, Maria", null, null),
+            vCard("N:Silva;Maria;;;", "FN:Silva\\, Maria"),
         )
     }
 

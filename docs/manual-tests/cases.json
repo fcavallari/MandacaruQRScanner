@@ -84,6 +84,15 @@
     ]
   },
   {
+    "id": "link-uppercase", "group": "Links sem aviso", "since": "0.5.2",
+    "title": "Site oficial com o endereço em maiúsculas",
+    "payload": "HTTPS://WWW.GOV.BR/PT-BR",
+    "expect": [
+      "Domínio em destaque: www.gov.br",
+      "Tocar em Abrir no navegador abre o site, sem \"Nenhum app no celular consegue abrir este código.\""
+    ]
+  },
+  {
     "id": "link-official-bb", "group": "Links sem aviso", "since": "0.5.0",
     "title": "Endereço oficial do Banco do Brasil",
     "payload": "https://www.bancodobrasil.com.br/",
@@ -147,7 +156,7 @@
     "title": "Encurtador de link",
     "payload": "https://bit.ly/",
     "expect": [
-      "Aviso: o link passa por um serviço que esconde o endereço final",
+      "Aviso: é um link encurtado, que esconde o endereço final",
       "Botão principal: Copiar"
     ]
   },
@@ -156,7 +165,7 @@
     "title": "Endereço em HTTP",
     "payload": "http://exemplo.example/",
     "expect": [
-      "Aviso: o endereço usa HTTP, sem proteção para os dados durante a conexão",
+      "Aviso: a conexão com o endereço não é protegida (HTTP)",
       "Botão principal: Copiar"
     ]
   },
@@ -165,7 +174,7 @@
     "title": "Endereço numérico",
     "payload": "http://192.0.2.10/entrar",
     "expect": [
-      "Dois avisos: endereço numérico em vez do nome de um site, e HTTP",
+      "Dois avisos: endereço feito de números no lugar do nome do site, e conexão não protegida",
       "Botão principal: Copiar"
     ]
   },
@@ -184,7 +193,7 @@
     "title": "Instalador de app (.apk)",
     "payload": "https://exemplo.example/app.apk",
     "expect": [
-      "Aviso: o link baixa um instalador de app",
+      "Aviso: o link baixa um app para instalar no celular",
       "Botão principal: Copiar"
     ]
   },
@@ -193,7 +202,7 @@
     "title": "Domínio com caracteres internacionais (xn--)",
     "payload": "https://xn--80ak6aa92e.example/",
     "expect": [
-      "Aviso: o domínio usa caracteres internacionais",
+      "Aviso: o nome do site usa acentos, símbolos ou letras de outros alfabetos",
       "Botão principal: Copiar"
     ]
   },
@@ -202,7 +211,7 @@
     "title": "Domínio com a letra ß",
     "payload": "https://straße.example/",
     "expect": [
-      "Aviso: \"Não deu para identificar o domínio e fazer as checagens do endereço.\"",
+      "Aviso: \"Não deu para saber qual é o site, então o app não conseguiu checar este endereço. Se você não sabe de onde ele veio, não continue.\"",
       "Sem a caixa de domínio em destaque: o app não mostra strasse.example no lugar",
       "Botão principal: Copiar"
     ]
@@ -212,18 +221,19 @@
     "title": "Wi-Fi com senha e um nome que imita o app",
     "payload": "WIFI:T:WPA;S:Rede verificada. Toque em Abrir;P:senha-de-teste-123;;",
     "expect": [
-      "Título: \"Este código vai mostrar uma rede Wi-Fi e a senha para você copiar.\"",
+      "Título: \"Este código traz o nome e a senha de uma rede Wi-Fi.\"",
       "O nome \"Rede verificada. Toque em Abrir\" aparece só na caixa \"Nome da rede\", fora do título",
       "Botões: Abrir configurações de Wi-Fi e Copiar senha",
       "No histórico: só o nome da rede, sem a senha"
     ]
   },
   {
-    "id": "wifi-open", "group": "Outros tipos",
+    "id": "wifi-open", "group": "Outros tipos", "since": "0.5.2",
     "title": "Wi-Fi sem senha",
     "payload": "WIFI:T:nopass;S:Cafe da Esquina;;",
     "expect": [
-      "Título: \"Este código vai mostrar uma rede Wi-Fi que não tem senha.\"",
+      "Título: \"Este código traz o nome de uma rede Wi-Fi e não informa senha.\"",
+      "A explicação manda abrir as configurações e escolher a rede, sem falar em copiar senha",
       "Sem o botão Copiar senha"
     ]
   },
@@ -232,9 +242,18 @@
     "title": "SMS com texto",
     "payload": "SMSTO:+5511999999999:Confirmo o pagamento",
     "expect": [
-      "O título diz que o código vai preparar um SMS para +5511999999999",
+      "O título diz que o código prepara um SMS para +5511999999999",
       "O texto \"Confirmo o pagamento\" aparece só na caixa \"Texto da mensagem\"",
       "Botão principal: Abrir mensagens"
+    ]
+  },
+  {
+    "id": "sms-encoded", "group": "Outros tipos", "since": "0.5.2",
+    "title": "SMS com acento e espaço codificados",
+    "payload": "sms:+5511999999999?body=ol%C3%A1%20mundo",
+    "expect": [
+      "O texto aparece como \"olá mundo\" na caixa \"Texto da mensagem\"",
+      "Abrir mensagens leva o mesmo texto para o app de SMS"
     ]
   },
   {
@@ -242,7 +261,7 @@
     "title": "SMS com um nome no lugar do número",
     "payload": "smsto:Banco:oi",
     "expect": [
-      "Título: \"Este código vai abrir outro app e pedir uma ação que este leitor não conhece.\"",
+      "Título: \"Este código abre outro app, e não dá para saber o que ele vai fazer lá.\"",
       "Botão principal: Fechar. Abrir aparece como \"Abrir mesmo assim\"",
       "No histórico: \"Abre outro app\", marcado \"Com aviso\""
     ]
@@ -252,8 +271,8 @@
     "title": "Ligação",
     "payload": "tel:+5511999999999",
     "expect": [
-      "O título diz que o código vai abrir o discador com o número +5511999999999",
-      "Botão principal: Abrir discador"
+      "O título diz que o código abre o app de telefone com o número +5511999999999",
+      "Botão principal: Abrir telefone"
     ]
   },
   {
@@ -277,12 +296,21 @@
     ]
   },
   {
+    "id": "contact-groups", "group": "Outros tipos", "since": "0.5.2",
+    "title": "Contato exportado com grupos (item1.) e só o nome dividido",
+    "payload": "BEGIN:VCARD\nVERSION:3.0\nN:Silva;Maria;;;\nitem1.TEL:+5511988887777\nEND:VCARD",
+    "expect": [
+      "A caixa \"Dados do contato\" mostra Maria Silva e o telefone",
+      "Adicionar contato abre a tela com o nome e o telefone preenchidos"
+    ]
+  },
+  {
     "id": "crypto", "group": "Outros tipos",
     "title": "Endereço de bitcoin",
     "payload": "bitcoin:bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq?amount=0.01",
     "expect": [
       "Título: \"Este código é um endereço para receber bitcoin.\"",
-      "Aviso de que uma transferência de criptomoeda não pode ser desfeita",
+      "Aviso de que não dá para desfazer um envio de criptomoeda",
       "Botão principal: Copiar"
     ]
   },
@@ -339,10 +367,10 @@
   },
   {
     "id": "pix-bad-crc", "group": "Pix", "since": "0.5.0",
-    "title": "Pix com o código de conferência errado",
+    "title": "Pix com os dígitos de conferência errados",
     "payload": "00020126580014br.gov.bcb.pix0136123e4567-e12b-12d1-a456-4266554400005204000053039865802BR5913Fulano de Tel6008BRASILIA62070503***63041D3D",
     "expect": [
-      "\"Atenção a este Pix:\" com o aviso de que o código de conferência não bate",
+      "\"Atenção a este Pix:\" com o aviso de que o código está com erro e não deve ser pago",
       "Recebedor: Fulano de Tel",
       "No histórico: Pix marcado \"Com aviso\""
     ]

@@ -55,16 +55,39 @@ internal object KnownTypeRules {
             .split('&')
             .firstOrNull { it.startsWith("body=", ignoreCase = true) }
             ?.substringAfter('=')
+            ?.let(WebAddress::percentDecode)
             ?.takeIf { it.isNotEmpty() },
     )
 
     private fun vCard(text: String): QrContent {
         val lines = text.lines().map { it.trim() }
+        // A property can carry a group in front ("item1.TEL") and parameters after it ("TEL;TYPE=CELL").
         fun value(property: String) = lines
-            .firstOrNull { it.substringBefore(':').substringBefore(';').equals(property, ignoreCase = true) }
+            .firstOrNull {
+                it.substringBefore(':').substringBefore(';').substringAfter('.').equals(property, ignoreCase = true)
+            }
             ?.substringAfter(':')
             ?.takeIf { it.isNotEmpty() }
-        return QrContent.Contact(name = value("FN") ?: value("N"), phone = value("TEL"), email = value("EMAIL"))
+        return QrContent.Contact(
+            name = value("FN")?.let(::unescapeVCard) ?: value("N")?.let(::readableName),
+            phone = value("TEL"),
+            email = value("EMAIL"),
+        )
+    }
+
+    private val VCARD_SEMICOLON = Regex("""(?<!\\);""")
+    private val VCARD_COMMA = Regex("""(?<!\\),""")
+    private val VCARD_ESCAPE = Regex("""\\(.)""")
+
+    /** A vCard N is "family;given;middle;prefix;suffix", each part a comma list. Reads it the way a name is said. */
+    private fun readableName(value: String): String? {
+        val parts = value.split(VCARD_SEMICOLON).map { unescapeVCard(it.replace(VCARD_COMMA, " ")).trim() }
+        return listOf(3, 1, 2, 0, 4).mapNotNull(parts::getOrNull).filter { it.isNotEmpty() }
+            .joinToString(" ").ifEmpty { null }
+    }
+
+    private fun unescapeVCard(value: String): String = VCARD_ESCAPE.replace(value) { match ->
+        match.groupValues[1].let { if (it.equals("n", ignoreCase = true)) " " else it }
     }
 
     private fun meCard(rest: String): QrContent {
