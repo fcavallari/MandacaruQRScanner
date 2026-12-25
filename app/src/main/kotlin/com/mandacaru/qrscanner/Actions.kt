@@ -47,8 +47,10 @@ object Actions {
     }
 
     private fun intentFor(action: Action, content: QrContent): Intent? = when {
+        // Android matches the scheme by exact case, so no browser would take an "HTTPS://" address as is.
         action == Action.OPEN_LINK && content is QrContent.Link ->
-            Intent(Intent.ACTION_VIEW, Uri.parse(content.url)).addCategory(Intent.CATEGORY_BROWSABLE)
+            Intent(Intent.ACTION_VIEW, Uri.parse(content.url).normalizeScheme())
+                .addCategory(Intent.CATEGORY_BROWSABLE)
         action == Action.OPEN_OTHER_APP && content is QrContent.OtherApp -> otherAppIntent(content.uri)
         action == Action.OPEN_WIFI_SETTINGS -> Intent(Settings.ACTION_WIFI_SETTINGS)
         // ACTION_DIAL only fills in the number; the person still has to press call.

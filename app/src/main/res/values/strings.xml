@@ -4,7 +4,7 @@
 
     <!-- Tela inicial -->
     <string name="home_title">Leitor de QR que avisa antes de abrir</string>
-    <string name="home_body">O app mostra o que o código faz antes de qualquer coisa acontecer. Nada é aberto sem você escolher.</string>
+    <string name="home_body">O app te conta o que o código faz. Ele só abre alguma coisa se você mandar.</string>
     <string name="home_scan">Ler QR</string>
     <string name="home_history">Histórico</string>
     <string name="home_privacy_policy">Política de privacidade</string>
@@ -16,12 +16,12 @@
 
     <!-- Barreira de login e vinculação -->
     <string name="barrier_title">Não continue: este código dá acesso à sua conta do %1$s</string>
-    <string name="barrier_body">Ele permite que um computador que você não vê entre na sua conta do %1$s e continue nela, lendo e enviando mensagens. Golpistas pedem para ler códigos assim dizendo que é para confirmar a conta ou receber um prêmio.</string>
-    <string name="barrier_where_telegram">Se foi você que quis conectar um computador, faça isso dentro do próprio Telegram, no menu de aparelhos conectados das configurações. O Telegram nunca pede que esse código seja lido por outro app.</string>
-    <string name="barrier_where_signal">Se foi você que quis conectar um computador, faça isso dentro do próprio Signal, no menu de aparelhos vinculados das configurações. O Signal nunca pede que esse código seja lido por outro app.</string>
-    <string name="barrier_where_whatsapp">Se foi você que quis conectar um computador, faça isso dentro do próprio WhatsApp, em Mais opções e depois Dispositivos conectados. O WhatsApp nunca pede que esse código seja lido por outro app.</string>
-    <string name="barrier_where_discord">Se foi você que quis entrar pelo computador, faça isso dentro do próprio Discord, no menu de aparelhos conectados das configurações. O Discord nunca pede que esse código seja lido por outro app.</string>
-    <string name="barrier_blocked_note">Por segurança, este app não abre nem copia esse tipo de código.</string>
+    <string name="barrier_body">Com ele, outra pessoa pode entrar na sua conta do %1$s pelo computador dela, ficar conectada e ler e mandar mensagens como se fosse você. Golpistas pedem para você ler códigos assim dizendo que é para confirmar a conta ou ganhar um prêmio.</string>
+    <string name="barrier_where_telegram">Está conectando um computador seu? Faça isso pelo próprio Telegram: abra as configurações e procure o menu de aparelhos conectados. O Telegram nunca pede para você usar outro app.</string>
+    <string name="barrier_where_signal">Está conectando um computador seu? Faça isso pelo próprio Signal: abra as configurações e procure o menu de aparelhos vinculados. O Signal nunca pede para você usar outro app.</string>
+    <string name="barrier_where_whatsapp">Está conectando um computador seu? Faça isso pelo próprio WhatsApp: toque em Mais opções e depois em Dispositivos conectados. O WhatsApp nunca pede para você usar outro app.</string>
+    <string name="barrier_where_discord">Está entrando no Discord em um computador seu? Faça isso pelo próprio Discord: abra as configurações e procure o menu de aparelhos conectados. O Discord nunca pede para você usar outro app.</string>
+    <string name="barrier_blocked_note">Alguém te mandou este código? É golpe: não leia com nenhum outro app. Este aqui não abre nem copia códigos desse tipo.</string>
     <string name="app_telegram">Telegram</string>
     <string name="app_signal">Signal</string>
     <string name="app_whatsapp">WhatsApp</string>
@@ -29,40 +29,42 @@
 
     <!-- Link -->
     <string name="link_title">Este código abre um site</string>
-    <string name="link_host_label">Domínio ou endereço do link</string>
+    <string name="link_host_label">Nome do site</string>
     <string name="link_nothing_suspicious">Nada suspeito nas checagens rápidas.</string>
-    <string name="link_checks_limit">As checagens rápidas não garantem que o site seja confiável. Confira o endereço antes de digitar senhas ou dados pessoais.</string>
+    <string name="link_checks_limit">Isso não garante que o site é confiável. Olhe bem o endereço antes de digitar senhas ou dados pessoais.</string>
     <string name="link_findings_title">Atenção a este link:</string>
-    <string name="finding_shortener">O link passa por um serviço que esconde o endereço final, então não dá para ver para onde ele leva.</string>
-    <string name="finding_punycode">O domínio usa caracteres internacionais, como letras com acentos. Alguns caracteres se parecem com os de outros domínios.</string>
-    <string name="finding_ip_host">O link leva a um endereço numérico em vez do nome de um site, algo raro em sites conhecidos.</string>
-    <string name="finding_apk">O link baixa um instalador de app. Instale apps só pela loja oficial do celular.</string>
-    <string name="finding_domain_lookalike">O domínio se parece com o de uma instituição ou serviço conhecido. Para entrar na conta ou pagar, use o aplicativo ou site oficial.</string>
-    <string name="finding_user_info">O endereço tem texto antes do símbolo @. Esse texto pode parecer o nome do site, mas o domínio vem depois do @.</string>
-    <string name="finding_obscured_address">O endereço foi escrito de um jeito que dificulta reconhecer o domínio. Confira o domínio com atenção antes de continuar.</string>
-    <string name="finding_unencrypted_http">O endereço usa HTTP, sem proteção para os dados durante a conexão. Evite digitar senhas ou dados de pagamento.</string>
-    <string name="finding_unverified_address">Não deu para identificar o domínio e fazer as checagens do endereço.</string>
+    <string name="finding_shortener">Este é um link encurtado: ele esconde o endereço final, então não dá para ver aonde ele leva.</string>
+    <string name="finding_punycode">O nome do site usa acentos, símbolos ou letras de outros alfabetos, e por isso aparece escrito com xn--. Alguns são quase iguais às letras comuns e podem imitar outro site.</string>
+    <string name="finding_ip_host">No lugar do nome do site há um endereço feito de números. Sites conhecidos raramente usam endereços assim.</string>
+    <string name="finding_apk">O link baixa um app para instalar no celular. Instale apps só pela loja oficial.</string>
+    <string name="finding_domain_lookalike">O nome do site é parecido com o de um banco, empresa ou serviço conhecido, mas não está na lista de sites oficiais do app. Para entrar na conta ou pagar, use o app ou o site oficial.</string>
+    <string name="finding_user_info">O endereço tem texto antes do símbolo @. Esse texto pode parecer o nome do site, mas o endereço verdadeiro é o que vem depois do @.</string>
+    <string name="finding_obscured_address">O endereço foi escrito de um jeito que dificulta ver qual é o site. Olhe bem o nome do site antes de continuar.</string>
+    <string name="finding_unencrypted_http">A conexão com este endereço não é protegida (HTTP): outras pessoas podem ver o que você digitar. Evite colocar senhas ou dados de pagamento.</string>
+    <string name="finding_unverified_address">Não deu para saber qual é o site, então o app não conseguiu checar este endereço. Se você não sabe de onde ele veio, não continue.</string>
 
     <!-- Outros tipos -->
-    <string name="wifi_with_password">Este código vai mostrar uma rede Wi-Fi e a senha para você copiar.</string>
-    <string name="wifi_without_password">Este código vai mostrar uma rede Wi-Fi que não tem senha.</string>
+    <string name="wifi_with_password">Este código traz o nome e a senha de uma rede Wi-Fi.</string>
+    <!-- O código pode omitir a senha de uma rede que tem uma, então o texto fala do código, não da rede. -->
+    <string name="wifi_without_password">Este código traz o nome de uma rede Wi-Fi e não informa senha.</string>
     <string name="wifi_name_label">Nome da rede</string>
     <string name="wifi_how_to">Para conectar, copie a senha, abra as configurações de Wi-Fi e escolha a rede.</string>
-    <string name="phone_title">Este código vai abrir o discador com o número %1$s. A ligação só acontece se você tocar em ligar.</string>
-    <string name="sms_title">Este código vai preparar um SMS para %1$s. A mensagem só é enviada se você tocar em enviar.</string>
+    <string name="wifi_how_to_without_password">Para conectar, abra as configurações de Wi-Fi e escolha a rede. Se o celular pedir uma senha, fale com o responsável pela rede.</string>
+    <string name="phone_title">Este código abre o app de telefone com o número %1$s. A ligação só começa se você tocar em ligar.</string>
+    <string name="sms_title">Este código prepara um SMS para %1$s. A mensagem só é enviada se você tocar em enviar.</string>
     <string name="sms_message_label">Texto da mensagem</string>
     <string name="crypto_title">Este código é um endereço para receber %1$s.</string>
-    <string name="crypto_warning">Uma transferência de criptomoeda não pode ser desfeita. Confira com quem você está falando antes de enviar qualquer valor.</string>
+    <string name="crypto_warning">Depois de enviar criptomoeda, não dá para desfazer. Tenha certeza de quem está do outro lado antes de mandar qualquer valor.</string>
     <string name="coin_bitcoin">bitcoin</string>
     <string name="coin_ethereum">ethereum</string>
     <string name="coin_litecoin">litecoin</string>
     <string name="contact_title">Este código é um contato.</string>
     <string name="contact_data_label">Dados do contato</string>
-    <string name="contact_how_to">Adicionar contato abre a tela de novo contato para você revisar antes de salvar.</string>
+    <string name="contact_how_to">O botão Adicionar contato abre a tela de novo contato, onde você confere os dados antes de salvar.</string>
     <string name="pix_title">Este código é um pagamento Pix.</string>
-    <string name="pix_check_in_bank">Antes de pagar, confira o nome do recebedor e o valor no app do banco. Se algum dado estiver diferente do esperado, não pague.</string>
+    <string name="pix_check_in_bank">Antes de pagar, confira o nome do recebedor e o valor no app do banco. Se algo estiver diferente do que você esperava, não pague.</string>
     <string name="pix_code_says">O que o código diz</string>
-    <string name="pix_written_by_author">Esses dados foram escritos por quem gerou o código, e um código falso pode trazer um nome que parece certo.</string>
+    <string name="pix_written_by_author">Foi quem gerou o código que escreveu esses dados. Um código falso pode trazer um nome que parece certo.</string>
     <string name="pix_receiver">Recebedor: %1$s</string>
     <string name="pix_city">Cidade: %1$s</string>
     <string name="pix_amount">Valor: %1$s</string>
@@ -72,7 +74,7 @@
     <string name="pix_dynamic">Endereço de cobrança informado pelo código: %1$s</string>
     <string name="pix_provider_findings_title">Atenção ao endereço deste Pix:</string>
     <string name="pix_crc_invalid_title">Atenção a este Pix:</string>
-    <string name="pix_crc_invalid">O código de conferência não bate, então o texto foi alterado ou está danificado. Prefira pedir outro código a quem está cobrando.</string>
+    <string name="pix_crc_invalid">Este código está com erro: alguém mexeu nele ou ele está danificado. Não pague com ele. Se você conhece quem está cobrando, peça outro código por um contato que você já tinha.</string>
     <string name="pix_unreadable">Não deu para ler os dados deste Pix. Confira o recebedor e o valor no app do banco antes de pagar.</string>
     <string name="pix_key_cpf">CPF</string>
     <string name="pix_key_cnpj">CNPJ</string>
@@ -80,8 +82,8 @@
     <string name="pix_key_email">e-mail</string>
     <string name="pix_key_random">aleatória</string>
     <string name="pix_key_other">outro formato</string>
-    <string name="other_app_title">Este código vai abrir outro app e pedir uma ação que este leitor não conhece.</string>
-    <string name="other_app_body">Se você não sabe de onde veio este código, feche.</string>
+    <string name="other_app_title">Este código abre outro app, e não dá para saber o que ele vai fazer lá.</string>
+    <string name="other_app_body">Não sabe de onde veio este código? Não abra.</string>
     <string name="plain_text_title">Este código contém só um texto.</string>
 
     <!-- Ações -->
@@ -91,7 +93,7 @@
     <string name="action_copy">Copiar</string>
     <string name="action_open_wifi_settings">Abrir configurações de Wi-Fi</string>
     <string name="action_copy_wifi_password">Copiar senha</string>
-    <string name="action_open_dialer">Abrir discador</string>
+    <string name="action_open_dialer">Abrir telefone</string>
     <string name="action_open_sms">Abrir mensagens</string>
     <string name="action_add_contact">Adicionar contato</string>
     <string name="copied">Copiado</string>
@@ -122,10 +124,10 @@
 
     <!-- Checagem no Mandacaru, na tela do link -->
     <string name="mandacaru_section_title">Checagem no Mandacaru</string>
-    <string name="mandacaru_section_body">O Mandacaru abre a página em vários navegadores e conta o que viu. O link só sai do celular se você tocar no botão.</string>
-    <string name="mandacaru_one_time_warning">Checar um link de uso único, como de ingresso, pagamento ou login, pode gastá-lo.</string>
+    <string name="mandacaru_section_body">O Mandacaru abre a página em vários navegadores e mostra aqui o que encontrou. O link só sai do celular se você tocar no botão.</string>
+    <string name="mandacaru_one_time_warning">Se o link só funciona uma vez, como os de ingresso, pagamento ou login, ele pode deixar de funcionar depois da checagem.</string>
     <string name="mandacaru_check">Checar no Mandacaru</string>
-    <string name="mandacaru_signed_in_as">Entrou como %1$s. Toque para checar este link.</string>
+    <string name="mandacaru_signed_in_as">Você entrou como %1$s. Toque no botão para checar este link.</string>
     <string name="mandacaru_checking">Checando no Mandacaru…</string>
     <string name="mandacaru_waiting_for">Esperando há %1$s. Você pode sair desta tela: o resultado fica no histórico.</string>
     <string name="mandacaru_try_again">Tentar de novo</string>
@@ -135,11 +137,11 @@
     <string name="remote_verdict_suspicious">Suspeito</string>
     <string name="remote_verdict_safe">Nada encontrado pelo Mandacaru.</string>
     <string name="remote_verdict_unknown">Não consegui verificar esta página.</string>
-    <string name="remote_final_url">Destino final: %1$s</string>
-    <string name="remote_redirects">Redirecionamentos: %1$d</string>
-    <string name="remote_cloaking_yes">A página mudou conforme o aparelho que a abriu (cloaking).</string>
-    <string name="remote_cloaking_no">A página não mudou conforme o aparelho que a abriu.</string>
-    <string name="remote_observations">Observações anotadas pelo Mandacaru: %1$s</string>
+    <string name="remote_final_url">Página onde o link termina: %1$s</string>
+    <string name="remote_redirects">Desvios até chegar lá: %1$d</string>
+    <string name="remote_cloaking_yes">A página aparece diferente dependendo do aparelho. Sites falsos podem fazer isso para se esconder de checagens.</string>
+    <string name="remote_cloaking_no">O Mandacaru não viu diferença na página entre os aparelhos.</string>
+    <string name="remote_observations">Pontos que chamaram a atenção do Mandacaru: %1$s</string>
     <string name="remote_observations_capped">5 ou mais</string>
 
     <!-- Recusas da checagem -->
@@ -147,7 +149,7 @@
     <string name="refusal_sign_in_again">Entre de novo na Conta do Mandacaru para continuar.</string>
     <string name="refusal_rate_limited">Você chegou ao limite de checagens no Mandacaru. Tente de novo em %1$d min.</string>
     <string name="refusal_rate_limited_later">Você chegou ao limite de checagens no Mandacaru. Tente de novo mais tarde.</string>
-    <string name="refusal_host_not_allowed">Este link leva a um endereço local ou privado, e o Mandacaru não visita endereços assim.</string>
+    <string name="refusal_host_not_allowed">Este link leva a um endereço de rede interna, como o de um roteador, e o Mandacaru não abre endereços assim.</string>
     <string name="refusal_not_a_web_link">O Mandacaru não aceitou este link para checagem.</string>
     <string name="refusal_unavailable">O Mandacaru não está disponível agora. Tente de novo mais tarde.</string>
     <string name="refusal_no_internet">A checagem no Mandacaru precisa de internet. Confira a conexão e tente de novo.</string>
@@ -160,7 +162,7 @@
     <string name="history_verdict_unknown">Mandacaru: não consegui verificar</string>
     <string name="history_check_waiting">Mandacaru: checando…</string>
     <string name="history_check_interrupted">Mandacaru: interrompido</string>
-    <string name="history_check_no_internet">Mandacaru: sem internet, checo de novo quando o app abrir</string>
+    <string name="history_check_no_internet">Mandacaru: sem internet. O app busca o resultado quando você abrir de novo</string>
     <string name="history_check_sign_in">Mandacaru: entre de novo na Conta do Mandacaru para ver o resultado</string>
 
     <!-- Conta do Mandacaru -->
@@ -174,7 +176,7 @@
     <string name="account_deleting">Apagando a conta…</string>
     <string name="account_deleted">Sua conta foi apagada do Mandacaru.</string>
     <string name="account_delete_confirm_title">Apagar sua conta no Mandacaru?</string>
-    <string name="account_delete_confirm_body">Sua conta e a lista dos seus scans serão apagadas do Mandacaru, e os scans ligados a ela deixam de aparecer para você. O histórico deste celular continua. Seu e-mail fica na lista de convites até o dono do Mandacaru tirá-lo de lá. Os links que você enviou ficam no Mandacaru por até 30 dias.</string>
+    <string name="account_delete_confirm_body">Sua conta e a lista das suas checagens serão apagadas do Mandacaru, e essas checagens deixam de aparecer para você lá. O histórico deste celular continua. Seu e-mail fica na lista de convites até o dono do Mandacaru tirá-lo de lá. Os links que você enviou ficam no Mandacaru por até 30 dias.</string>
     <string name="account_delete_confirm_yes">Apagar conta</string>
     <string name="account_delete_confirm_no">Cancelar</string>
 </resources>

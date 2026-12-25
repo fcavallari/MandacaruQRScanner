@@ -1,25 +1,25 @@
 # Mandacaru QR
 
-Leitor de QR code para Android que mostra o que o código faz antes de qualquer coisa acontecer.
+Leitor de QR code para Android que explica o que o código faz antes de abrir.
 
-- **Barreira para QR de login e vinculação.** Códigos que entregam a conta do Telegram, Signal, WhatsApp ou Discord a outro computador não são abertos nem copiados. O app explica o risco e diz onde a vinculação de verdade acontece.
-- **Checagens rápidas de link, sem internet.** O app destaca o domínio e avisa sobre nomes parecidos com os de serviços brasileiros, caracteres internacionais ou codificados, texto antes do `@`, HTTP, encurtadores, endereços numéricos e links de instaladores. Com um alerta, abrir fica como ação secundária. [Veja a pesquisa e a cobertura](docs/security/qr-phishing-br.md).
-- **Uma frase para cada tipo de código.** Wi-Fi, ligação, SMS, contato, Pix, criptomoeda e códigos que abririam outro app.
+- **Barreira para QR de login e vinculação.** Alguns códigos dão a outro computador acesso à conta do Telegram, Signal, WhatsApp ou Discord. O app não abre nem copia esses códigos, explica o risco e diz em que menu do próprio serviço se conecta um aparelho.
+- **Checagens rápidas de link, sem internet.** O app destaca o domínio e avisa sobre nomes parecidos com os de serviços brasileiros, caracteres internacionais ou codificados, texto antes do `@`, HTTP, encurtadores, endereços numéricos e links de instaladores. Quando há um aviso, o botão principal passa a ser "Copiar", e o de abrir vira "Abrir mesmo assim". [Veja a pesquisa e a cobertura](docs/security/qr-phishing-br.md).
+- **Explicação para os outros tipos de código.** O app diz o que fazem os códigos de Wi-Fi, ligação, SMS, contato, Pix e criptomoeda, e avisa quando um código abriria outro app.
 - **Pix lido no celular.** O app mostra o que o código diz (recebedor, cidade, valor e chave), confere o CRC e aplica as checagens locais ao endereço informado em cobranças dinâmicas. Antes de pagar, confira o recebedor e o valor no app do banco.
 - **Histórico só no celular.** Nunca guarda o conteúdo de QR de login ou vinculação, nem senhas de Wi-Fi. De um código que abriria outro app, guarda só o tipo (como `otpauth:`).
-- **Checar no Mandacaru, para convidados.** Na tela de um link, quem entrou com uma conta Google convidada pode pedir que o Mandacaru Scanner abra a página e diga o que viu.
+- **Checar no Mandacaru, para convidados.** Na tela de um link, quem entrou com uma conta Google convidada pode pedir que o Mandacaru Scanner, um serviço à parte, abra a página e mostre o que encontrou.
 
-A classificação continua toda no aparelho, sem internet e sem conta.
+Identificar o tipo do código e fazer as checagens rápidas não depende de internet nem de conta: tudo acontece no celular.
 
 ## O que sai do celular
 
 Um link só sai do celular quando a pessoa toca em "Checar no Mandacaru" na tela dele. Nada é enviado sozinho, nem as leituras do histórico. Para checar, é preciso entrar com uma conta Google que o dono do Mandacaru convidou. O app guarda o e-mail no celular e o token de login só na memória.
 
-O pedido leva o link, o token de login e, quando o celular consegue gerar um, um token do Play Integrity. O Mandacaru guarda o link por até 30 dias. Checar um link de uso único (ingresso, pagamento, login) pode gastá-lo.
+O pedido leva o link, o token de login e, quando o celular consegue gerar um, um token do Play Integrity. O Mandacaru guarda o link por até 30 dias. Um link que só funciona uma vez (ingresso, pagamento, login) pode deixar de funcionar depois da checagem.
 
-A conta pode ser apagada pela tela "Conta do Mandacaru". Isso tira do Mandacaru a pessoa e a lista de scans dela. O e-mail continua na lista de convites até o dono tirá-lo, e os links enviados ficam no Mandacaru por até 30 dias, sem ligação com a conta. O histórico do celular não muda.
+A pessoa pode apagar a conta na tela "Conta do Mandacaru". Isso apaga do Mandacaru a conta e a lista de checagens dela. O e-mail continua na lista de convites até o dono tirá-lo, e os links enviados ficam no Mandacaru por até 30 dias, sem ligação com a conta. O histórico do celular não muda.
 
-Por isso o app pede duas permissões: internet e estado da rede. Não pede câmera.
+O app pede duas permissões, internet e estado da rede, e as duas servem só para essa checagem. Ele não pede acesso à câmera.
 
 ## Instalar
 
@@ -73,9 +73,9 @@ A checagem só aparece no app quando o build recebe o ID do cliente OAuth web do
 
 | Variável de ambiente | Propriedade do Gradle | Para quê |
 |---|---|---|
-| `MANDACARU_WEB_CLIENT_ID` | `mandacaruWebClientId` | ID do cliente OAuth web que a porta do Mandacaru aceita. Sem ele, a checagem fica escondida. |
+| `MANDACARU_WEB_CLIENT_ID` | `mandacaruWebClientId` | ID do cliente OAuth web que o servidor do Mandacaru aceita. Sem ele, a checagem fica escondida. |
 | `MANDACARU_CLOUD_PROJECT_NUMBER` | `mandacaruCloudProjectNumber` | Número do projeto no Google Cloud, para o Play Integrity. Opcional. |
-| `MANDACARU_GATE_URL` | `mandacaruGateUrl` | Endereço da porta. Padrão: `https://mandacaru.wafflemakers.xyz`. |
+| `MANDACARU_GATE_URL` | `mandacaruGateUrl` | Endereço do servidor. Padrão: `https://mandacaru.wafflemakers.xyz`. |
 
 O workflow de release lê os três das variáveis do repositório (Settings > Variables).
 
